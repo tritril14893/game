@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Đồng Hồ Thi Đấu Cờ Chuyên Nghiệp</title>
+  <style>
+    /* ==========================================================================
+       1. BIẾN MÀU & CÀI ĐẶT CƠ BẢN (DESIGN TOKENS)
+       ========================================================================== */
+    :root {
+      --bg-app: #0b1120;
+      --bg-bar: #1e293b;
+      --border-bar: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+    }
+
+    /* ==========================================================================
+       2. BỐ CỤC CHÍNH (RESPONSIVE PORTRAIT / LANDSCAPE)
+       ========================================================================== */
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      padding: 10px;
+      gap: 10px;
+    }
+
+    /* Màn hình ngang (Laptop, Desktop, Tablet xoay ngang) */
+    @media (orientation: landscape) and (min-width: 720px) {
+      .app-container {
+        flex-direction: row;
+        padding: 16px;
+        gap: 16px;
+      }
+    }
+
+    /* ==========================================================================
+       3. KHỐI ĐỒNG HỒ KỲ THỦ (PLAYER CLOCK PANELS)
+       ========================================================================== */
+    .clock-panel {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+      border: 3px solid transparent;
+      overflow: hidden;
+      padding: 20px;
+      touch-action: manipulation;
+    }
+
+    .clock-panel:active:not(.disabled) {
+      transform: scale(0.985);
+    }
+
+    /* Xoay 180 độ cho kỳ thủ phía trên ở chế độ màn hình dọc */
+    @media (orientation: portrait), (max-width: 719px) {
+      .clock-panel.rotated {
+        transform: rotate(180deg);
+      }
+      .clock-panel.rotated:active:not(.disabled) {
+        transform: rotate(180deg) scale(0.985);
+      }
+    }
+
+    /* --- CHẾ ĐỘ CỜ TƯỚNG (ĐỎ / ĐEN) --- */
+    /* Kỳ thủ 1: Đỏ */
+    .theme-xiangqi .clock-p1 {
+      background: linear-gradient(145deg, #3b1216, #260b0e);
+      border-color: #5c1c22;
+      color: #fca5a5;
+    }
+    .theme-xiangqi .clock-p1.active {
+      background: linear-gradient(145deg, #dc2626, #991b1b);
+      border-color: #fef08a;
+      color: #ffffff;
+      box-shadow: 0 0 35px rgba(220, 38, 38, 0.45);
+    }
+
+    /* Kỳ thủ 2: Đen */
+    .theme-xiangqi .clock-p2 {
+      background: linear-gradient(145deg, #172033, #0f172a);
+      border-color: #334155;
+      color: #94a3b8;
+    }
+    .theme-xiangqi .clock-p2.active {
+      background: linear-gradient(145deg, #1e293b, #020617);
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 35px rgba(56, 189, 248, 0.35);
+    }
+
+    /* --- CHẾ ĐỘ CỜ VUA (TRẮNG / ĐEN) --- */
+    /* Kỳ thủ 1: Trắng */
+    .theme-chess .clock-p1 {
+      background: linear-gradient(145deg, #cbd5e1, #94a3b8);
+      border-color: #64748b;
+      color: #334155;
+    }
+    .theme-chess .clock-p1.active {
+      background: linear-gradient(145deg, #ffffff, #e2e8f0);
+      border-color: #2563eb;
+      color: #0f172a;
+      box-shadow: 0 0 35px rgba(255, 255, 255, 0.35);
+    }
+
+    /* Kỳ thủ 2: Đen */
+    .theme-chess .clock-p2 {
+      background: linear-gradient(145deg, #18181b, #09090b);
+      border-color: #27272a;
+      color: #71717a;
+    }
+    .theme-chess .clock-p2.active {
+      background: linear-gradient(145deg, #27272a, #09090b);
+      border-color: #f59e0b;
+      color: #fafafa;
+      box-shadow: 0 0 35px rgba(245, 158, 11, 0.35);
+    }
+
+    /* --- TRẠNG THÁI CẢNH BÁO (< 30 GIÂY) --- */
+    .clock-panel.low-time.active {
+      animation: pulseWarning 1.2s infinite ease-in-out;
+      border-color: #fbbf24 !important;
+    }
+
+    @keyframes pulseWarning {
+      0%, 100% {
+        box-shadow: 0 0 20px rgba(245, 158, 11, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 45px rgba(239, 68, 68, 0.85);
+      }
+    }
+
+    /* --- TRẠNG THÁI HẾT GIỜ (FLAGGED) --- */
+    .clock-panel.flagged {
+      background: linear-gradient(145deg, #ef4444, #991b1b) !important;
+      border-color: #ffffff !important;
+      color: #ffffff !important;
+      animation: shakeFlag 0.4s ease-in-out;
+    }
+
+    @keyframes shakeFlag {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @media (orientation: portrait), (max-width: 719px) {
+      .clock-panel.rotated.flagged {
+        animation: shakeFlagRotated 0.4s ease-in-out;
+      }
+      @keyframes shakeFlagRotated {
+        0%, 100% { transform: rotate(180deg) translateX(0); }
+        20% { transform: rotate(180deg) translateX(-8px); }
+        40% { transform: rotate(180deg) translateX(8px); }
+        60% { transform: rotate(180deg) translateX(-5px); }
+        80% { transform: rotate(180deg) translateX(5px); }
+      }
+    }
+
+    /* Trạng thái không hoạt động khi trận đấu đang diễn ra */
+    .clock-panel.inactive-turn {
+      opacity: 0.72;
+    }
+
+    /* Nội dung bên trong mỗi đồng hồ */
+    .panel-header {
+      position: absolute;
+      top: 16px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: clamp(0.9rem, 2.2vw, 1.15rem);
+      font-weight: 600;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .player-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .side-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      display: inline-block;
+    }
+    .theme-xiangqi .clock-p1 .side-dot { background-color: #ef4444; }
+    .theme-xiangqi .clock-p2 .side-dot { background-color: #0f172a; }
+    .theme-chess .clock-p1 .side-dot { background-color: #ffffff; }
+    .theme-chess .clock-p2 .side-dot { background-color: #18181b; }
+
+    .moves-badge {
+      background: rgba(0, 0, 0, 0.22);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .theme-chess .clock-p1.active .moves-badge {
+      background: rgba(15, 23, 42, 0.1);
+    }
+
+    .time-display {
+      font-family: var(--font-mono);
+      font-size: clamp(3.5rem, 14vw, 8.5rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    @media (orientation: landscape) and (min-width: 720px) {
+      .time-display {
+        font-size: clamp(3.8rem, 8.5vw, 8.5rem);
+      }
+    }
+
+    .time-tenths {
+      font-size: 0.58em;
+      opacity: 0.9;
+    }
+
+    .status-pill {
+      position: absolute;
+      bottom: 18px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: clamp(0.8rem, 2vw, 1rem);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .theme-chess .clock-p1.active .status-pill {
+      background: rgba(15, 23, 42, 0.12);
+    }
+
+    .clock-panel.flagged .status-pill {
+      background: #ffffff;
+      color: #b91c1c;
+      font-size: clamp(1rem, 2.8vw, 1.35rem);
+      padding: 8px 24px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    .increment-tag {
+      position: absolute;
+      bottom: 18px;
+      right: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       4. THANH ĐIỀU KHIỂN TRUNG TÂM (CONTROL BAR)
+       ========================================================================== */
+    .control-bar {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--bg-bar);
+      border: 1px solid var(--border-bar);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    @media (orientation: landscape) and (min-width: 720px) {
+      .control-bar {
+        flex-direction: column;
+        padding: 14px 10px;
+        gap: 14px;
+      }
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.92);
+    }
+
+    .ctrl-btn.btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .ctrl-btn.btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .ctrl-btn.btn-active-state {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: var(--accent);
+      color: #60a5fa;
+    }
+
+    .ctrl-btn.btn-muted {
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .ctrl-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Ẩn nút xoay 180 độ khi ở màn hình ngang rộng */
+    @media (orientation: landscape) and (min-width: 720px) {
+      #btnRotate {
+        display: none;
+      }
+    }
+
+    /* ==========================================================================
+       5. HỘP THOẠI (MODAL CÀI ĐẶT & XÁC NHẬN ĐẶT LẠI)
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+      transform: translateY(12px) scale(0.98);
+      transition: transform 0.2s ease;
+      overflow: hidden;
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid #334155;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      display: flex;
+    }
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid #334155;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: #172033;
+    }
+
+    /* Các nhóm form trong cài đặt */
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 420px) {
+      .preset-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .preset-btn {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: var(--radius-sm);
+      padding: 10px 6px;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: #60a5fa;
+      background: #1e293b;
+    }
+
+    .preset-btn.selected {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: var(--accent);
+      color: #93c5fd;
+    }
+
+    .preset-time {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .preset-cat {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #0f172a;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #334155;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .input-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .field-input {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--accent);
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #334155;
+      margin-bottom: 12px;
+    }
+
+    .toggle-row span {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* Switch đẹp */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #334155;
+      transition: 0.2s;
+      border-radius: 24px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: var(--accent);
+    }
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    .sub-card {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid #334155;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .sub-card-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #cbd5e1;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: var(--text-main);
+    }
+    .btn-secondary:hover {
+      background: #475569;
+    }
+
+    .btn-save {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-save:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    .shortcut-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      background: #0f172a;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed #334155;
+    }
+
+    .shortcut-hint kbd {
+      background: #334155;
+      color: #f8fafc;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Toast thông báo nhỏ */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body class="theme-xiangqi">
+
+  <!-- Thông báo nổi (Toast) -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Giao diện chính -->
+  <main class="app-container" id="appContainer">
+
+    <!-- KỲ THỦ 1 (Bên trên ở màn hình dọc / Bên trái ở màn hình ngang) -->
+    <section id="panel1" class="clock-panel clock-p1 rotated" role="button" tabindex="0" aria-label="Đồng hồ kỳ thủ 1">
+      <div class="panel-header">
+        <div class="player-badge">
+          <span class="side-dot"></span>
+          <span id="name1">Đỏ (Đi trước)</span>
+        </div>
+        <div class="moves-badge" id="moves1">Nước: 0</div>
+      </div>
+
+      <div class="time-display" id="time1">10:00</div>
+
+      <div class="status-pill" id="status1">Chạm để bắt đầu</div>
+      <div class="increment-tag" id="incTag1"></div>
+    </section>
+
+    <!-- THANH ĐIỀU KHIỂN TRUNG TÂM -->
+    <nav class="control-bar" aria-label="Thanh điều khiển đồng hồ">
+      <!-- Nút Tạm dừng / Tiếp tục -->
+      <button id="btnPause" class="ctrl-btn btn-primary" title="Tạm dừng / Tiếp tục (Phím P)" aria-label="Tạm dừng hoặc tiếp tục">
+        <svg id="iconPause" viewBox="0 0 24 24">
+          <rect x="6" y="4" width="4" height="16"></rect>
+          <rect x="14" y="4" width="4" height="16"></rect>
+        </svg>
+        <svg id="iconPlay" class="hidden" viewBox="0 0 24 24">
+          <polygon points="6 4 20 12 6 20 6 4"></polygon>
+        </svg>
+      </button>
+
+      <!-- Nút Đặt lại -->
+      <button id="btnReset" class="ctrl-btn" title="Đặt lại ván đấu (Phím R)" aria-label="Đặt lại ván đấu">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+      </button>
+
+      <!-- Nút Cài đặt -->
+      <button id="btnSettings" class="ctrl-btn" title="Cài đặt thời gian" aria-label="Cài đặt thời gian">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+
+      <!-- Nút Âm thanh -->
+      <button id="btnSound" class="ctrl-btn btn-active-state" title="Bật / Tắt âm thanh" aria-label="Bật hoặc tắt âm thanh">
+        <svg id="iconSoundOn" viewBox="0 0 24 24">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="iconSoundOff" class="hidden" viewBox="0 0 24 24">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+
+      <!-- Nút Xoay 180 độ (chỉ hiện ở màn hình dọc) -->
+      <button id="btnRotate" class="ctrl-btn btn-active-state" title="Xoay 180° đồng hồ phía trên" aria-label="Xoay 180 độ đồng hồ phía trên">
+        <svg viewBox="0 0 24 24">
+          <path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9c1.66 0 3-4.03 3-9s-1.34-9-3-9m0 18c-1.66 0-3-4.03-3-9s1.34-9 3-9"></path>
+        </svg>
+      </button>
+
+      <!-- Nút Toàn màn hình -->
+      <button id="btnFullscreen" class="ctrl-btn" title="Toàn màn hình" aria-label="Chế độ toàn màn hình">
+        <svg id="iconFsEnter" viewBox="0 0 24 24">
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <polyline points="9 21 3 21 3 15"></polyline>
+          <line x1="21" y1="3" x2="14" y2="10"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+        <svg id="iconFsExit" class="hidden" viewBox="0 0 24 24">
+          <polyline points="4 14 10 14 10 20"></polyline>
+          <polyline points="20 10 14 10 14 4"></polyline>
+          <line x1="14" y1="10" x2="21" y2="3"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+      </button>
+    </nav>
+
+    <!-- KỲ THỦ 2 (Bên dưới ở màn hình dọc / Bên phải ở màn hình ngang) -->
+    <section id="panel2" class="clock-panel clock-p2" role="button" tabindex="0" aria-label="Đồng hồ kỳ thủ 2">
+      <div class="panel-header">
+        <div class="player-badge">
+          <span class="side-dot"></span>
+          <span id="name2">Đen (Đi sau)</span>
+        </div>
+        <div class="moves-badge" id="moves2">Nước: 0</div>
+      </div>
+
+      <div class="time-display" id="time2">10:00</div>
+
+      <div class="status-pill" id="status2">Chạm để bắt đầu</div>
+      <div class="increment-tag" id="incTag2"></div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================================================
+       MODAL CÀI ĐẶT THỜI GIAN & GIAO DIỆN
+       ========================================================================== -->
+  <div id="settingsModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settingsTitle">Cài Đặt Đồng Hồ</h2>
+        <button class="modal-close" id="btnCloseSettings" aria-label="Đóng cài đặt">
+          <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Chọn bộ môn / màu sắc -->
+        <div>
+          <span class="section-label">Môn cờ & Giao diện</span>
+          <div class="seg-control">
+            <button type="button" class="seg-btn active" id="themeXiangqiBtn" data-theme="xiangqi">Cờ Tướng (Đỏ / Đen)</button>
+            <button type="button" class="seg-btn" id="themeChessBtn" data-theme="chess">Cờ Vua (Trắng / Đen)</button>
+          </div>
+        </div>
+
+        <!-- Tên 2 kỳ thủ -->
+        <div>
+          <span class="section-label">Tên kỳ thủ</span>
+          <div class="input-row-2">
+            <div class="field-group">
+              <label for="inputName1">Kỳ thủ 1</label>
+              <input type="text" id="inputName1" class="field-input" maxlength="24" value="Đỏ (Đi trước)">
+            </div>
+            <div class="field-group">
+              <label for="inputName2">Kỳ thủ 2</label>
+              <input type="text" id="inputName2" class="field-input" maxlength="24" value="Đen (Đi sau)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Chế độ thời gian nhanh (Presets) -->
+        <div>
+          <span class="section-label">Chế độ phổ biến</span>
+          <div class="preset-grid" id="presetGrid">
+            <button type="button" class="preset-btn" data-min="3" data-sec="0" data-inc="2">
+              <span class="preset-time">3 + 2</span>
+              <span class="preset-cat">Chớp</span>
+            </button>
+            <button type="button" class="preset-btn" data-min="5" data-sec="0" data-inc="0">
+              <span class="preset-time">5 + 0</span>
+              <span class="preset-cat">Chớp</span>
+            </button>
+            <button type="button" class="preset-btn" data-min="5" data-sec="0" data-inc="3">
+              <span class="preset-time">5 + 3</span>
+              <span class="preset-cat">Chớp</span>
+            </button>
+            <button type="button" class="preset-btn selected" data-min="10" data-sec="0" data-inc="0">
+              <span class="preset-time">10 + 0</span>
+              <span class="preset-cat">Nhanh</span>
+            </button>
+            <button type="button" class="preset-btn" data-min="10" data-sec="0" data-inc="5">
+              <span class="preset-time">10 + 5</span>
+              <span class="preset-cat">Nhanh</span>
+            </button>
+            <button type="button" class="preset-btn" data-min="15" data-sec="0" data-inc="10">
+              <span class="preset-time">15 + 10</span>
+              <span class="preset-cat">Nhanh</span>
+            </button>
+            <button type="button" class="preset-btn" data-min="30" data-sec="0" data-inc="0">
+              <span class="preset-time">30 + 0</span>
+              <span class="preset-cat">Tiêu chuẩn</span>
+            </button>
+            <button type="button" class="preset-btn" data-min="60" data-sec="0" data-inc="30">
+              <span class="preset-time">60 + 30</span>
+              <span class="preset-cat">Tiêu chuẩn</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tùy chỉnh thời gian & Chấp giờ -->
+        <div>
+          <span class="section-label">Tùy chỉnh thời gian</span>
+
+          <div class="toggle-row">
+            <span>Chấp giờ (Thời gian riêng từng bên)</span>
+            <label class="switch">
+              <input type="checkbox" id="toggleHandicap">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Thời gian chung (khi không chấp giờ) -->
+          <div id="sharedTimeFields" class="input-row">
+            <div class="field-group">
+              <label for="inMin">Phút</label>
+              <input type="number" id="inMin" class="field-input" min="0" max="180" value="10">
+            </div>
+            <div class="field-group">
+              <label for="inSec">Giây</label>
+              <input type="number" id="inSec" class="field-input" min="0" max="59" value="0">
+            </div>
+            <div class="field-group">
+              <label for="inInc">Cộng thêm (giây)</label>
+              <input type="number" id="inInc" class="field-input" min="0" max="120" value="0">
+            </div>
+          </div>
+
+          <!-- Thời gian riêng (khi bật chấp giờ) -->
+          <div id="handicapTimeFields" class="hidden">
+            <div class="sub-card">
+              <div class="sub-card-title" id="hcLabel1">Kỳ thủ 1</div>
+              <div class="input-row">
+                <div class="field-group">
+                  <label for="inMin1">Phút</label>
+                  <input type="number" id="inMin1" class="field-input" min="0" max="180" value="10">
+                </div>
+                <div class="field-group">
+                  <label for="inSec1">Giây</label>
+                  <input type="number" id="inSec1" class="field-input" min="0" max="59" value="0">
+                </div>
+                <div class="field-group">
+                  <label for="inInc1">Cộng (giây)</label>
+                  <input type="number" id="inInc1" class="field-input" min="0" max="120" value="0">
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-card">
+              <div class="sub-card-title" id="hcLabel2">Kỳ thủ 2</div>
+              <div class="input-row">
+                <div class="field-group">
+                  <label for="inMin2">Phút</label>
+                  <input type="number" id="inMin2" class="field-input" min="0" max="180" value="5">
+                </div>
+                <div class="field-group">
+                  <label for="inSec2">Giây</label>
+                  <input type="number" id="inSec2" class="field-input" min="0" max="59" value="0">
+                </div>
+                <div class="field-group">
+                  <label for="inInc2">Cộng (giây)</label>
+                  <input type="number" id="inInc2" class="field-input" min="0" max="120" value="0">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hướng dẫn phím tắt -->
+        <div class="shortcut-hint">
+          <strong>Phím tắt máy tính:</strong> Nhấn <kbd>Space</kbd> hoặc <kbd>Enter</kbd> để chuyển lượt • <kbd>P</kbd> để Tạm dừng/Tiếp tục • <kbd>R</kbd> để Đặt lại ván đấu.
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnCancelSettings">Hủy</button>
+        <button type="button" class="btn btn-save" id="btnApplySettings">Áp dụng & Bắt đầu mới</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL XÁC NHẬN ĐẶT LẠI VÁN ĐẤU
+       ========================================================================== -->
+  <div id="resetModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+    <div class="modal-card" style="max-width: 380px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="resetTitle">Đặt lại ván đấu?</h2>
+      </div>
+      <div class="modal-body">
+        <p style="color: var(--text-muted); line-height: 1.5;">
+          Thời gian và số nước đi của cả hai kỳ thủ sẽ được đưa về mức ban đầu.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnCancelReset">Hủy</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmReset">Đặt lại</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ========================================================================
+     * ĐỒNG HỒ THI ĐẤU CỜ CHUYÊN NGHIỆP (SINGLE-FILE OFFLINE APP)
+     * - Độ chính xác cao với performance.now() & requestAnimationFrame
+     * - Âm thanh đồng hồ cơ tổng hợp bằng Web Audio API
+     * - Hỗ trợ Screen Wake Lock API chống tắt màn hình
+     * ========================================================================
+     */
+
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. TRẠNG THÁI ỨNG DỤNG (STATE)
+         ---------------------------------------------------------------------- */
+      const state = {
+        // Cấu hình
+        theme: 'xiangqi', // 'xiangqi' | 'chess'
+        handicap: false,
+        soundEnabled: true,
+        rotateTop: true,
+
+        // Thời gian ban đầu (tính bằng mili-giây)
+        initialTime: [10 * 60 * 1000, 10 * 60 * 1000],
+        increment: [0, 0],
+        names: ['Đỏ (Đi trước)', 'Đen (Đi sau)'],
+
+        // Trạng thái ván đấu hiện tại
+        remaining: [10 * 60 * 1000, 10 * 60 * 1000],
+        moves: [0, 0],
+        activePlayer: null, // null (chưa bắt đầu), 0 (kỳ thủ 1), 1 (kỳ thủ 2)
+        isRunning: false,
+        isPaused: false,
+        flaggedPlayer: null, // null | 0 | 1
+
+        // Biến phục vụ vòng lặp thời gian chính xác
+        lastFrameTime: 0,
+        rafId: null,
+        lastBeepSecond: [-1, -1],
+
+        // Wake Lock
+        wakeLock: null
+      };
+
+      /* ----------------------------------------------------------------------
+         2. THAM CHIẾU DOM ELEMENTS
+         ---------------------------------------------------------------------- */
+      const el = {
+        body: document.body,
+        toast: document.getElementById('toast'),
+
+        panels: [document.getElementById('panel1'), document.getElementById('panel2')],
+        times: [document.getElementById('time1'), document.getElementById('time2')],
+        names: [document.getElementById('name1'), document.getElementById('name2')],
+        moves: [document.getElementById('moves1'), document.getElementById('moves2')],
+        statuses: [document.getElementById('status1'), document.getElementById('status2')],
+        incTags: [document.getElementById('incTag1'), document.getElementById('incTag2')],
+
+        btnPause: document.getElementById('btnPause'),
+        iconPause: document.getElementById('iconPause'),
+        iconPlay: document.getElementById('iconPlay'),
+        btnReset: document.getElementById('btnReset'),
+        btnSettings: document.getElementById('btnSettings'),
+        btnSound: document.getElementById('btnSound'),
+        iconSoundOn: document.getElementById('iconSoundOn'),
+        iconSoundOff: document.getElementById('iconSoundOff'),
+        btnRotate: document.getElementById('btnRotate'),
+        btnFullscreen: document.getElementById('btnFullscreen'),
+        iconFsEnter: document.getElementById('iconFsEnter'),
+        iconFsExit: document.getElementById('iconFsExit'),
+
+        // Modal Cài đặt
+        settingsModal: document.getElementById('settingsModal'),
+        btnCloseSettings: document.getElementById('btnCloseSettings'),
+        btnCancelSettings: document.getElementById('btnCancelSettings'),
+        btnApplySettings: document.getElementById('btnApplySettings'),
+        themeXiangqiBtn: document.getElementById('themeXiangqiBtn'),
+        themeChessBtn: document.getElementById('themeChessBtn'),
+        inputName1: document.getElementById('inputName1'),
+        inputName2: document.getElementById('inputName2'),
+        presetGrid: document.getElementById('presetGrid'),
+        toggleHandicap: document.getElementById('toggleHandicap'),
+        sharedTimeFields: document.getElementById('sharedTimeFields'),
+        handicapTimeFields: document.getElementById('handicapTimeFields'),
+        hcLabel1: document.getElementById('hcLabel1'),
+        hcLabel2: document.getElementById('hcLabel2'),
+        inMin: document.getElementById('inMin'),
+        inSec: document.getElementById('inSec'),
+        inInc: document.getElementById('inInc'),
+        inMin1: document.getElementById('inMin1'),
+        inSec1: document.getElementById('inSec1'),
+        inInc1: document.getElementById('inInc1'),
+        inMin2: document.getElementById('inMin2'),
+        inSec2: document.getElementById('inSec2'),
+        inInc2: document.getElementById('inInc2'),
+
+        // Modal Đặt lại
+        resetModal: document.getElementById('resetModal'),
+        btnCancelReset: document.getElementById('btnCancelReset'),
+        btnConfirmReset: document.getElementById('btnConfirmReset')
+      };
+
+      /* ----------------------------------------------------------------------
+         3. HỆ THỐNG ÂM THANH WEB AUDIO API (KHÔNG CẦN FILE NGOÀI)
+         ---------------------------------------------------------------------- */
+      let audioCtx = null;
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      /** Tạo tiếng "tách" mô phỏng đồng hồ cờ cơ học */
+      function playClickSound() {
+        if (!state.soundEnabled) return;
+        try {
+          ensureAudioContext();
+          if (!audioCtx) return;
+
+          const now = audioCtx.currentTime;
+
+          // Tạo xung ngắn (noise burst) mô phỏng tiếng lẫy cơ học
+          const bufferSize = Math.floor(audioCtx.sampleRate * 0.025);
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
+          }
+
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1600, now);
+          filter.Q.setValueAtTime(1.5, now);
+
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.45, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.025);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          noise.start(now);
+
+          // Thêm âm trầm nhẹ tạo độ chắc tay
+          const osc = audioCtx.createOscillator();
+          const oscGain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(65, now + 0.03);
+          oscGain.gain.setValueAtTime(0.25, now);
+          oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+
+          osc.connect(oscGain);
+          oscGain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.032);
+        } catch (e) {
+          // Bỏ qua nếu trình duyệt chặn audio
+        }
+      }
+
+      /** Tiếng bíp nhẹ cảnh báo sắp hết giờ (10 giây cuối) */
+      function playLowTimeBeep() {
+        if (!state.soundEnabled) return;
+        try {
+          ensureAudioContext();
+          if (!audioCtx) return;
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } catch (e) {}
+      }
+
+      /** Tiếng chuông báo HẾT GIỜ */
+      function playFlagSound() {
+        if (!state.soundEnabled) return;
+        try {
+          ensureAudioContext();
+          if (!audioCtx) return;
+
+          const now = audioCtx.currentTime;
+          const notes = [587.33, 440, 349.23]; // D5 -> A4 -> F4
+          notes.forEach((freq, idx) => {
+            const start = now + idx * 0.18;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, start);
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(1400, start);
+
+            gain.gain.setValueAtTime(0.22, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.25);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(start);
+            osc.stop(start + 0.26);
+          });
+        } catch (e) {}
+      }
+
+      /* ----------------------------------------------------------------------
+         4. SCREEN WAKE LOCK API (GIỮ SÁNG MÀN HÌNH KHI THI ĐẤU)
+         ---------------------------------------------------------------------- */
+      async function requestWakeLock() {
+        if ('wakeLock' in navigator && !state.wakeLock) {
+          try {
+            state.wakeLock = await navigator.wakeLock.request('screen');
+            state.wakeLock.addEventListener('release', () => {
+              state.wakeLock = null;
+            });
+          } catch (err) {
+            // Trình duyệt có thể từ chối khi pin yếu hoặc không hỗ trợ
+          }
+        }
+      }
+
+      function releaseWakeLock() {
+        if (state.wakeLock) {
+          state.wakeLock.release().catch(() => {});
+          state.wakeLock = null;
+        }
+      }
+
+      // Xin lại Wake Lock khi người dùng quay lại tab đang thi đấu
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.isRunning && !state.isPaused) {
+          requestWakeLock();
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         5. ĐỊNH DẠNG THỜI GIAN & HIỂN THỊ GIAO DIỆN
+         ---------------------------------------------------------------------- */
+      function formatTimeHTML(ms) {
+        const clamped = Math.max(0, ms);
+        const totalSeconds = Math.floor(clamped / 1000);
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        // Khi dưới 20 giây: hiển thị thêm phần chục giây (ví dụ 00:14.8)
+        if (clamped < 20000) {
+          const tenths = Math.floor((clamped % 1000) / 100);
+          const mm = String(minutes).padStart(2, '0');
+          const ss = String(seconds).padStart(2, '0');
+          return `${mm}:${ss}<span class="time-tenths">.${tenths}</span>`;
+        }
+
+        // Khi từ 1 giờ trở lên: H:MM:SS
+        if (hours > 0) {
+          const mm = String(minutes).padStart(2, '0');
+          const ss = String(seconds).padStart(2, '0');
+          return `${hours}:${mm}:${ss}`;
+        }
+
+        // Mặc định: MM:SS
+        const mm = String(minutes).padStart(2, '0');
+        const ss = String(seconds).padStart(2, '0');
+        return `${mm}:${ss}`;
+      }
+
+      function renderClock(playerIdx) {
+        el.times[playerIdx].innerHTML = formatTimeHTML(state.remaining[playerIdx]);
+        el.moves[playerIdx].textContent = `Nước: ${state.moves[playerIdx]}`;
+        el.names[playerIdx].textContent = state.names[playerIdx];
+
+        const incSec = Math.round(state.increment[playerIdx] / 1000);
+        el.incTags[playerIdx].textContent = incSec > 0 ? `+${incSec}s` : '';
+
+        const panel = el.panels[playerIdx];
+        const statusEl = el.statuses[playerIdx];
+
+        panel.classList.remove('active', 'inactive-turn', 'low-time', 'flagged', 'disabled');
+
+        if (state.flaggedPlayer === playerIdx) {
+          panel.classList.add('flagged', 'disabled');
+          statusEl.textContent = 'HẾT GIỜ';
+          return;
+        }
+
+        if (state.flaggedPlayer !== null) {
+          panel.classList.add('inactive-turn', 'disabled');
+          statusEl.textContent = 'THẮNG GIỜ';
+          return;
+        }
+
+        if (state.activePlayer === null) {
+          statusEl.textContent = 'Chạm để bắt đầu';
+          return;
+        }
+
+        if (state.isPaused) {
+          if (state.activePlayer === playerIdx) {
+            panel.classList.add('active');
+            statusEl.textContent = 'Đang tạm dừng';
+          } else {
+            panel.classList.add('inactive-turn');
+            statusEl.textContent = 'Tạm dừng';
+          }
+          return;
+        }
+
+        if (state.activePlayer === playerIdx) {
+          panel.classList.add('active');
+          statusEl.textContent = 'Đang đến lượt';
+          if (state.remaining[playerIdx] <= 30000) {
+            panel.classList.add('low-time');
+          }
+        } else {
+          panel.classList.add('inactive-turn');
+          statusEl.textContent = 'Đang chờ';
+        }
+      }
+
+      function renderAll() {
+        renderClock(0);
+        renderClock(1);
+        updateControlIcons();
+      }
+
+      function updateControlIcons() {
+        // Nút Pause / Play
+        if (state.isRunning && !state.isPaused) {
+          el.iconPause.classList.remove('hidden');
+          el.iconPlay.classList.add('hidden');
+        } else {
+          el.iconPause.classList.add('hidden');
+          el.iconPlay.classList.remove('hidden');
+        }
+
+        // Nút Âm thanh
+        if (state.soundEnabled) {
+          el.iconSoundOn.classList.remove('hidden');
+          el.iconSoundOff.classList.add('hidden');
+          el.btnSound.classList.add('btn-active-state');
+          el.btnSound.classList.remove('btn-muted');
+        } else {
+          el.iconSoundOn.classList.add('hidden');
+          el.iconSoundOff.classList.remove('hidden');
+          el.btnSound.classList.remove('btn-active-state');
+          el.btnSound.classList.add('btn-muted');
+        }
+
+        // Nút Xoay 180 độ
+        if (state.rotateTop) {
+          el.panels[0].classList.add('rotated');
+          el.btnRotate.classList.add('btn-active-state');
+        } else {
+          el.panels[0].classList.remove('rotated');
+          el.btnRotate.classList.remove('btn-active-state');
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.remove('show');
+        }, 1800);
+      }
+
+      /* ----------------------------------------------------------------------
+         6. VÒNG LẶP ĐẾM GIỜ CHÍNH XÁC (PERFORMANCE.NOW + RAF)
+         ---------------------------------------------------------------------- */
+      function tick(now) {
+        if (!state.isRunning || state.isPaused || state.flaggedPlayer !== null) {
+          state.rafId = null;
+          return;
+        }
+
+        const dt = now - state.lastFrameTime;
+        state.lastFrameTime = now;
+
+        const p = state.activePlayer;
+        if (p !== null) {
+          state.remaining[p] -= dt;
+
+          // Cảnh báo âm thanh bíp ở 10 giây cuối cùng (mỗi giây 1 lần)
+          if (state.remaining[p] > 0 && state.remaining[p] <= 10000) {
+            const currentSec = Math.ceil(state.remaining[p] / 1000);
+            if (currentSec !== state.lastBeepSecond[p] && currentSec <= 10) {
+              state.lastBeepSecond[p] = currentSec;
+              playLowTimeBeep();
+            }
+          }
+
+          // Kiểm tra hết giờ
+          if (state.remaining[p] <= 0) {
+            state.remaining[p] = 0;
+            state.flaggedPlayer = p;
+            state.isRunning = false;
+            state.isPaused = false;
+            playFlagSound();
+            releaseWakeLock();
+            renderAll();
+            return;
+          }
+
+          // Cập nhật hiển thị thời gian & trạng thái low-time
+          el.times[p].innerHTML = formatTimeHTML(state.remaining[p]);
+          if (state.remaining[p] <= 30000 && !el.panels[p].classList.contains('low-time')) {
+            el.panels[p].classList.add('low-time');
+          }
+        }
+
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      function startLoop() {
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        state.lastFrameTime = performance.now();
+        state.rafId = requestAnimationFrame(tick);
+        requestWakeLock();
+      }
+
+      function stopLoop() {
+        if (state.rafId) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        releaseWakeLock();
+      }
+
+      /* ----------------------------------------------------------------------
+         7. XỬ LÝ TƯƠNG TÁC ĐỒNG HỒ (BẤM CHUYỂN LƯỢT, TẠM DỪNG, ĐẶT LẠI)
+         ---------------------------------------------------------------------- */
+      function handleClockPress(pressedIdx) {
+        // Khóa đồng hồ khi đã hết giờ hoặc đang mở modal
+        if (state.flaggedPlayer !== null) return;
+        if (isAnyModalOpen()) return;
+
+        // Nếu chưa bắt đầu ván đấu: bấm bên nào thì bên kia bắt đầu chạy giờ
+        if (state.activePlayer === null) {
+          const opponent = pressedIdx === 0 ? 1 : 0;
+          state.activePlayer = opponent;
+          state.isRunning = true;
+          state.isPaused = false;
+          playClickSound();
+          renderAll();
+          startLoop();
+          return;
+        }
+
+        // Nếu đang tạm dừng: chạm vào đồng hồ đang đến lượt để tiếp tục
+        if (state.isPaused) {
+          if (pressedIdx === state.activePlayer) {
+            resumeGame();
+          }
+          return;
+        }
+
+        // Chỉ xử lý khi người đang đến lượt bấm vào đồng hồ của chính mình
+        if (pressedIdx !== state.activePlayer) return;
+
+        // Cộng thêm thời gian (Fischer increment) và tăng số nước đi
+        state.remaining[pressedIdx] += state.increment[pressedIdx];
+        state.moves[pressedIdx] += 1;
+        state.lastBeepSecond[pressedIdx] = -1;
+
+        // Chuyển lượt sang đối thủ
+        state.activePlayer = pressedIdx === 0 ? 1 : 0;
+        state.lastFrameTime = performance.now();
+
+        playClickSound();
+        renderAll();
+      }
+
+      function togglePause() {
+        if (state.flaggedPlayer !== null) return;
+        if (state.activePlayer === null) {
+          // Nếu chưa bắt đầu, nhấn Play sẽ cho Kỳ thủ 1 chạy trước
+          state.activePlayer = 0;
+          state.isRunning = true;
+          state.isPaused = false;
+          playClickSound();
+          renderAll();
+          startLoop();
+          return;
+        }
+
+        if (state.isPaused) {
+          resumeGame();
+        } else {
+          pauseGame();
+        }
+      }
+
+      function pauseGame() {
+        if (!state.isRunning || state.isPaused) return;
+        state.isPaused = true;
+        stopLoop();
+        renderAll();
+        showToast('Đã tạm dừng');
+      }
+
+      function resumeGame() {
+        if (!state.isPaused) return;
+        state.isPaused = false;
+        playClickSound();
+        renderAll();
+        startLoop();
+        showToast('Tiếp tục thi đấu');
+      }
+
+      function resetGame() {
+        stopLoop();
+        state.remaining = [...state.initialTime];
+        state.moves = [0, 0];
+        state.activePlayer = null;
+        state.isRunning = false;
+        state.isPaused = false;
+        state.flaggedPlayer = null;
+        state.lastBeepSecond = [-1, -1];
+        renderAll();
+        showToast('Đã đặt lại ván đấu');
+      }
+
+      /* ----------------------------------------------------------------------
+         8. QUẢN LÝ MODAL CÀI ĐẶT & XÁC NHẬN ĐẶT LẠI
+         ---------------------------------------------------------------------- */
+      function isAnyModalOpen() {
+        return el.settingsModal.classList.contains('open') || el.resetModal.classList.contains('open');
+      }
+
+      function openSettings() {
+        // Tự động tạm dừng nếu trận đấu đang chạy
+        if (state.isRunning && !state.isPaused) {
+          pauseGame();
+        }
+
+        // Đồng bộ dữ liệu hiện tại vào form
+        setModalThemeUI(state.theme);
+        el.inputName1.value = state.names[0];
+        el.inputName2.value = state.names[1];
+        el.toggleHandicap.checked = state.handicap;
+        updateHandicapVisibility();
+
+        const m1 = Math.floor(state.initialTime[0] / 60000);
+        const s1 = Math.floor((state.initialTime[0] % 60000) / 1000);
+        const i1 = Math.floor(state.increment[0] / 1000);
+
+        const m2 = Math.floor(state.initialTime[1] / 60000);
+        const s2 = Math.floor((state.initialTime[1] % 60000) / 1000);
+        const i2 = Math.floor(state.increment[1] / 1000);
+
+        el.inMin.value = m1;
+        el.inSec.value = s1;
+        el.inInc.value = i1;
+
+        el.inMin1.value = m1;
+        el.inSec1.value = s1;
+        el.inInc1.value = i1;
+
+        el.inMin2.value = m2;
+        el.inSec2.value = s2;
+        el.inInc2.value = i2;
+
+        el.hcLabel1.textContent = state.names[0] || 'Kỳ thủ 1';
+        el.hcLabel2.textContent = state.names[1] || 'Kỳ thủ 2';
+
+        el.settingsModal.classList.add('open');
+      }
+
+      function closeSettings() {
+        el.settingsModal.classList.remove('open');
+      }
+
+      let tempTheme = 'xiangqi';
+      function setModalThemeUI(theme) {
+        tempTheme = theme;
+        if (theme === 'xiangqi') {
+          el.themeXiangqiBtn.classList.add('active');
+          el.themeChessBtn.classList.remove('active');
+        } else {
+          el.themeChessBtn.classList.add('active');
+          el.themeXiangqiBtn.classList.remove('active');
+        }
+      }
+
+      function updateHandicapVisibility() {
+        if (el.toggleHandicap.checked) {
+          el.sharedTimeFields.classList.add('hidden');
+          el.handicapTimeFields.classList.remove('hidden');
+        } else {
+          el.sharedTimeFields.classList.remove('hidden');
+          el.handicapTimeFields.classList.add('hidden');
+        }
+      }
+
+      function sanitizeNum(val, min, max) {
+        const n = parseInt(val, 10);
+        if (isNaN(n)) return min;
+        return Math.min(max, Math.max(min, n));
+      }
+
+      function applySettings() {
+        state.theme = tempTheme;
+        el.body.classList.remove('theme-xiangqi', 'theme-chess');
+        el.body.classList.add(`theme-${state.theme}`);
+
+        state.names[0] = el.inputName1.value.trim() || (state.theme === 'xiangqi' ? 'Đỏ' : 'Trắng');
+        state.names[1] = el.inputName2.value.trim() || 'Đen';
+
+        state.handicap = el.toggleHandicap.checked;
+
+        if (!state.handicap) {
+          const min = sanitizeNum(el.inMin.value, 0, 180);
+          const sec = sanitizeNum(el.inSec.value, 0, 59);
+          const inc = sanitizeNum(el.inInc.value, 0, 120);
+          const totalMs = Math.max(5000, (min * 60 + sec) * 1000); // Tối thiểu 5 giây
+
+          state.initialTime = [totalMs, totalMs];
+          state.increment = [inc * 1000, inc * 1000];
+        } else {
+          const min1 = sanitizeNum(el.inMin1.value, 0, 180);
+          const sec1 = sanitizeNum(el.inSec1.value, 0, 59);
+          const inc1 = sanitizeNum(el.inInc1.value, 0, 120);
+
+          const min2 = sanitizeNum(el.inMin2.value, 0, 180);
+          const sec2 = sanitizeNum(el.inSec2.value, 0, 59);
+          const inc2 = sanitizeNum(el.inInc2.value, 0, 120);
+
+          state.initialTime = [
+            Math.max(5000, (min1 * 60 + sec1) * 1000),
+            Math.max(5000, (min2 * 60 + sec2) * 1000)
+          ];
+          state.increment = [inc1 * 1000, inc2 * 1000];
+        }
+
+        closeSettings();
+        resetGame();
+      }
+
+      function openResetModal() {
+        // Nếu chưa bắt đầu gì thì reset luôn không cần hỏi
+        if (state.activePlayer === null && state.flaggedPlayer === null) {
+          resetGame();
+          return;
+        }
+        if (state.isRunning && !state.isPaused) {
+          pauseGame();
+        }
+        el.resetModal.classList.add('open');
+      }
+
+      function closeResetModal() {
+        el.resetModal.classList.remove('open');
+      }
+
+      /* ----------------------------------------------------------------------
+         9. TOÀN MÀN HÌNH (FULLSCREEN API)
+         ---------------------------------------------------------------------- */
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {
+            showToast('Trình duyệt không hỗ trợ toàn màn hình');
+          });
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+
+      document.addEventListener('fullscreenchange', () => {
+        if (document.fullscreenElement) {
+          el.iconFsEnter.classList.add('hidden');
+          el.iconFsExit.classList.remove('hidden');
+          el.btnFullscreen.classList.add('btn-active-state');
+        } else {
+          el.iconFsEnter.classList.remove('hidden');
+          el.iconFsExit.classList.add('hidden');
+          el.btnFullscreen.classList.remove('btn-active-state');
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         10. GẮN SỰ KIỆN (EVENT LISTENERS)
+         ---------------------------------------------------------------------- */
+      // Dùng pointerdown để phản hồi tức thì không bị trễ như click
+      el.panels[0].addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        handleClockPress(0);
+      });
+
+      el.panels[1].addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        handleClockPress(1);
+      });
+
+      // Thanh điều khiển
+      el.btnPause.addEventListener('click', togglePause);
+      el.btnReset.addEventListener('click', openResetModal);
+      el.btnSettings.addEventListener('click', openSettings);
+
+      el.btnSound.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        updateControlIcons();
+        if (state.soundEnabled) playClickSound();
+        showToast(state.soundEnabled ? 'Đã bật âm thanh' : 'Đã tắt âm thanh');
+      });
+
+      el.btnRotate.addEventListener('click', () => {
+        state.rotateTop = !state.rotateTop;
+        updateControlIcons();
+        showToast(state.rotateTop ? 'Đã xoay 180° đồng hồ trên' : 'Đã tắt xoay 180°');
+      });
+
+      el.btnFullscreen.addEventListener('click', toggleFullscreen);
+
+      // Modal Cài đặt
+      el.btnCloseSettings.addEventListener('click', closeSettings);
+      el.btnCancelSettings.addEventListener('click', closeSettings);
+      el.btnApplySettings.addEventListener('click', applySettings);
+
+      el.settingsModal.addEventListener('click', (e) => {
+        if (e.target === el.settingsModal) closeSettings();
+      });
+
+      el.themeXiangqiBtn.addEventListener('click', () => {
+        setModalThemeUI('xiangqi');
+        if (el.inputName1.value === 'Trắng (Đi trước)' || el.inputName1.value === 'Trắng') {
+          el.inputName1.value = 'Đỏ (Đi trước)';
+        }
+      });
+
+      el.themeChessBtn.addEventListener('click', () => {
+        setModalThemeUI('chess');
+        if (el.inputName1.value === 'Đỏ (Đi trước)' || el.inputName1.value === 'Đỏ') {
+          el.inputName1.value = 'Trắng (Đi trước)';
+        }
+      });
+
+      el.toggleHandicap.addEventListener('change', updateHandicapVisibility);
+
+      // Chọn nhanh Presets
+      el.presetGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.preset-btn');
+        if (!btn) return;
+
+        el.presetGrid.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+
+        const min = btn.dataset.min;
+        const sec = btn.dataset.sec;
+        const inc = btn.dataset.inc;
+
+        el.toggleHandicap.checked = false;
+        updateHandicapVisibility();
+
+        el.inMin.value = min;
+        el.inSec.value = sec;
+        el.inInc.value = inc;
+      });
+
+      // Modal Đặt lại
+      el.btnCancelReset.addEventListener('click', closeResetModal);
+      el.btnConfirmReset.addEventListener('click', () => {
+        closeResetModal();
+        resetGame();
+      });
+      el.resetModal.addEventListener('click', (e) => {
+        if (e.target === el.resetModal) closeResetModal();
+      });
+
+      // Phím tắt trên máy tính
+      document.addEventListener('keydown', (e) => {
+        // Không kích hoạt phím tắt khi đang nhập liệu trong form
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+        if (e.key === 'Escape' && isAnyModalOpen()) {
+          closeSettings();
+          closeResetModal();
+          return;
+        }
+
+        if (isAnyModalOpen()) return;
+
+        if (e.code === 'Space' || e.code === 'Enter') {
+          e.preventDefault();
+          if (state.activePlayer === null) {
+            handleClockPress(1); // Bắt đầu cho kỳ thủ 1 chạy
+          } else {
+            handleClockPress(state.activePlayer);
+          }
+        } else if (e.key === 'p' || e.key === 'P') {
+          e.preventDefault();
+          togglePause();
+        } else if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          openResetModal();
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         11. KHỞI TẠO BAN ĐẦU
+         ---------------------------------------------------------------------- */
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
