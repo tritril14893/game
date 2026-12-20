@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc Nghiệm Toán 6 Cuối HK1 (40 Câu — 5 Đề Chính Thức)</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --muted-2: #64748b;
+    --primary: #047857;
+    --primary-hover: #065f46;
+    --primary-soft: #ecfdf5;
+    --teal: #0d9488;
+    --teal-soft: #f0fdfa;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --success-border: #86efac;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --danger-border: #fca5a5;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --warn-border: #fcd34d;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+    --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 45%, #f0fdfa 100%);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  button, select { font-family: inherit; }
+
+  /* Math formatting (100% offline, crisp HTML/CSS) */
+  .m {
+    font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+    font-size: 1.08em;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .m i { font-style: italic; }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 0.14em;
+    line-height: 1.1;
+    font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+    font-size: 0.96em;
+  }
+  .frac > .num {
+    padding: 0 0.22em 0.08em;
+    border-bottom: 1.4px solid currentColor;
+  }
+  .frac > .den {
+    padding: 0.08em 0.22em 0;
+  }
+  .hat {
+    position: relative;
+    display: inline-block;
+    padding-top: 0.14em;
+    font-style: italic;
+    font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+  }
+  .hat::before {
+    content: "⌃";
+    position: absolute;
+    top: -0.44em;
+    left: 50%;
+    transform: translateX(-50%) scaleX(1.3);
+    font-style: normal;
+    font-size: 0.8em;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .radic {
+    display: inline-flex;
+    align-items: stretch;
+    vertical-align: middle;
+    font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+  }
+  .radic-sym {
+    font-size: 1.08em;
+    line-height: 1.05;
+    padding-right: 0.04em;
+  }
+  .radic-body {
+    border-top: 1.4px solid currentColor;
+    padding: 0.02em 0.16em 0 0.12em;
+    line-height: 1.15;
+  }
+
+  /* Layout */
+  .app-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 16px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .topbar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .brand-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #059669, #0d9488);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .brand-title { font-weight: 800; font-size: 16px; color: var(--text); }
+  .brand-sub { font-size: 12px; color: var(--muted-2); }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .pill-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pill-btn:hover { background: var(--primary-soft); border-color: #93c5fd; color: var(--primary); }
+  .pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .timer-pill {
+    font-variant-numeric: tabular-nums;
+    background: #fef3c7;
+    border-color: #fcd34d;
+    color: #92400e;
+    font-weight: 700;
+  }
+  .timer-pill.danger {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+  }
+  .hidden { display: none !important; }
+
+  /* Home screen */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 24px;
+    align-items: center;
+    background: linear-gradient(135deg, #065f46 0%, #059669 55%, #0d9488 100%);
+    color: #fff;
+    border: none;
+    padding: 28px;
+  }
+  .hero h1 { font-size: clamp(22px, 3vw, 30px); font-weight: 800; line-height: 1.2; margin-bottom: 10px; }
+  .hero p { font-size: 14.5px; opacity: 0.92; margin-bottom: 18px; }
+  .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-badge {
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .stats-mini {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .stat-tile {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-tile .val { font-size: 24px; font-weight: 800; line-height: 1.1; }
+  .stat-tile .lbl { font-size: 12px; opacity: 0.88; margin-top: 4px; }
+
+  .setup-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+  .field-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: block;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 8px 13px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .chip:hover { border-color: #93c5fd; background: var(--primary-soft); color: var(--primary); }
+  .chip.selected {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary) inset;
+  }
+  .select-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    outline: none;
+  }
+  .select-input:focus { border-color: var(--primary); background: #fff; }
+  .toggles-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 20px;
+    align-items: center;
+  }
+  .toggle-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .toggle-item input { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+  .setup-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .count-note { font-size: 14px; color: var(--muted); font-weight: 600; }
+  .count-note strong { color: var(--primary); font-size: 16px; }
+  .btn-primary {
+    background: linear-gradient(135deg, #059669, #0d9488);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(29, 78, 216, 0.25);
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+  .btn-primary:hover { transform: translateY(-1px); opacity: 0.96; }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .btn-secondary {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .btn-secondary:hover { background: var(--primary-soft); border-color: #93c5fd; color: var(--primary); }
+  .btn-danger {
+    background: #fef2f2;
+    color: var(--danger);
+    border: 1.5px solid #fecaca;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-danger:hover { background: #fee2e2; }
+
+  /* Quiz layout */
+  .quiz-layout {
+    display: grid;
+    grid-template-columns: 1fr 270px;
+    gap: 16px;
+    align-items: start;
+  }
+  .progress-wrap {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #047857, #0d9488);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+  .q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .badge.topic { background: var(--teal-soft); color: var(--teal); }
+  .badge.exam { background: #f1f5f9; color: #334155; }
+  .flag-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .flag-btn.flagged {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: var(--warn);
+  }
+  .q-stem {
+    font-size: clamp(17px, 2vw, 20px);
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+  .q-figure {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: auto;
+  }
+  .q-figure svg { max-width: 100%; height: auto; display: block; }
+  .data-table {
+    border-collapse: collapse;
+    font-size: 15px;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .data-table th, .data-table td {
+    border: 1.5px solid #cbd5e1;
+    padding: 8px 16px;
+    text-align: center;
+    min-width: 48px;
+  }
+  .data-table th { background: #eff6ff; color: #1e3a8a; font-weight: 700; }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .opt-btn {
+    border: 2px solid var(--border);
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+    transition: all 0.14s ease;
+    min-height: 58px;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: #60a5fa;
+    background: var(--primary-soft);
+    transform: translateY(-1px);
+  }
+  .opt-key {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .opt-content { flex: 1; line-height: 1.35; }
+  .opt-btn.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .opt-btn.selected .opt-key { background: var(--primary); color: #fff; }
+  .opt-btn.correct { border-color: var(--success); background: var(--success-bg); color: #14532d; }
+  .opt-btn.correct .opt-key { background: var(--success); color: #fff; }
+  .opt-btn.wrong { border-color: var(--danger); background: var(--danger-bg); color: #7f1d1d; }
+  .opt-btn.wrong .opt-key { background: var(--danger); color: #fff; }
+  .opt-btn:disabled { cursor: default; }
+
+  .explain-box {
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    border: 1.5px solid var(--border);
+  }
+  .explain-box.ok { background: #f0fdf4; border-color: var(--success-border); color: #14532d; }
+  .explain-box.bad { background: #fef2f2; border-color: var(--danger-border); color: #7f1d1d; }
+  .explain-title { font-weight: 800; margin-bottom: 4px; font-size: 15px; }
+
+  .q-nav-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .nav-side { padding: 18px; }
+  .nav-side h3 { font-size: 14px; font-weight: 800; margin-bottom: 10px; color: var(--text); }
+  .q-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+    margin-bottom: 14px;
+  }
+  .q-dot {
+    height: 36px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    position: relative;
+  }
+  .q-dot.current { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(29,78,216,0.2); color: var(--primary); }
+  .q-dot.answered { background: var(--primary-soft); border-color: #93c5fd; color: var(--primary); }
+  .q-dot.correct { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+  .q-dot.wrong { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+  .q-dot.flagged::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d97706;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  /* Result screen */
+  .result-banner {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 20px;
+    align-items: center;
+    background: linear-gradient(135deg, #eff6ff, #f0fdfa);
+    border: 1.5px solid #bfdbfe;
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 20px;
+  }
+  .score-ring {
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    background: conic-gradient(var(--teal) var(--pct, 0%), #e2e8f0 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .score-ring-inner {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+  }
+  .score-ring-inner .big { font-size: 24px; color: var(--primary); line-height: 1; }
+  .score-ring-inner .sm { font-size: 11px; color: var(--muted-2); margin-top: 2px; }
+  .topic-bars { display: grid; gap: 10px; margin: 14px 0 22px; }
+  .tbar-row { display: grid; grid-template-columns: 180px 1fr 70px; gap: 10px; align-items: center; font-size: 13.5px; }
+  .tbar-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .tbar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #047857, #0d9488); }
+  .review-item {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    background: var(--surface);
+  }
+  .review-item.ok { border-left: 5px solid var(--success); }
+  .review-item.bad { border-left: 5px solid var(--danger); }
+  .review-item.skip { border-left: 5px solid #94a3b8; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-box {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 420px;
+    width: 100%;
+    padding: 22px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+  }
+  .modal-box h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+  .modal-box p { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .quiz-layout { grid-template-columns: 1fr; }
+    .setup-grid { grid-template-columns: 1fr; }
+    .result-banner { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+  }
+  @media (max-width: 600px) {
+    .app-shell { padding: 10px; gap: 12px; }
+    .card { padding: 16px; }
+    .options-grid { grid-template-columns: 1fr; }
+    .tbar-row { grid-template-columns: 1fr 60px; }
+    .tbar-track { grid-column: 1 / -1; order: 3; }
+    .q-grid { grid-template-columns: repeat(6, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand" id="btnHomeLogo" title="Về trang chủ">
+      <div class="brand-badge">T6</div>
+      <div>
+        <div class="brand-title">Trắc Nghiệm Toán 6 — Cuối HK1</div>
+        <div class="brand-sub">40 câu hỏi trích từ 5 đề chính thức (2026–2027)</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="timerDisplay" class="pill-btn timer-pill hidden">⏱ 00:00</span>
+      <button id="btnSound" class="pill-btn" type="button">🔊 Âm thanh</button>
+      <button id="btnGoHome" class="pill-btn hidden" type="button">🏠 Trang chủ</button>
+    </div>
+  </header>
+
+  <!-- HOME SCREEN -->
+  <main id="screenHome">
+    <section class="card hero" style="margin-bottom:16px;">
+      <div>
+        <h1>Ôn tập Trắc Nghiệm Toán 6 Cuối Học Kì I</h1>
+        <p>Tổng hợp 40 câu trắc nghiệm không trùng lặp kèm hình vẽ SVG sắc nét, đã hoán vị chéo giữa 5 đề (Đề 1–5) và phân loại theo chuyên đề trọng tâm. Chạy trực tiếp 100% offline trên máy tính, điện thoại và TV lớp học.</p>
+        <div class="hero-badges">
+          <span class="hero-badge">✓ 5 đề kiểm tra chính thức</span>
+          <span class="hero-badge">✓ Hình vẽ SVG chuẩn xác</span>
+          <span class="hero-badge">✓ Giải thích chi tiết từng câu</span>
+          <span class="hero-badge">✓ Phím tắt A/B/C/D</span>
+        </div>
+      </div>
+      <div class="stats-mini">
+        <div class="stat-tile">
+          <div class="val">40</div>
+          <div class="lbl">Câu trắc nghiệm</div>
+        </div>
+        <div class="stat-tile">
+          <div class="val">5</div>
+          <div class="lbl">Đề gốc HK1</div>
+        </div>
+        <div class="stat-tile">
+          <div class="val" id="statBest">—</div>
+          <div class="lbl">Điểm cao nhất</div>
+        </div>
+        <div class="stat-tile">
+          <div class="val" id="statSessions">0</div>
+          <div class="lbl">Lượt làm bài</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="setup-grid">
+        <div>
+          <label class="field-label">Chọn nguồn đề</label>
+          <div class="chip-group" id="examChips"></div>
+        </div>
+        <div>
+          <label class="field-label">Chọn chuyên đề</label>
+          <select id="topicSelect" class="select-input"></select>
+        </div>
+        <div>
+          <label class="field-label">Chế độ làm bài</label>
+          <div class="chip-group" id="modeChips">
+            <button type="button" class="chip selected" data-mode="practice">💡 Luyện tập (xem giải ngay)</button>
+            <button type="button" class="chip" data-mode="exam">📝 Thi thử (chấm cuối bài)</button>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Số lượng câu &amp; Thời gian</label>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+            <select id="limitSelect" class="select-input">
+              <option value="8">8 câu (chuẩn 1 đề)</option>
+              <option value="16">16 câu</option>
+              <option value="24">24 câu</option>
+              <option value="all" selected>Tất cả câu phù hợp</option>
+            </select>
+            <select id="timerSelect" class="select-input">
+              <option value="0" selected>Không giới hạn giờ</option>
+              <option value="600">10 phút</option>
+              <option value="900">15 phút</option>
+              <option value="1200">20 phút</option>
+              <option value="1800">30 phút</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="toggles-row">
+        <label class="toggle-item">
+          <input type="checkbox" id="chkShuffleQ" checked> Xáo trộn thứ tự câu hỏi
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="chkShuffleOpt" checked> Xáo trộn phương án A, B, C, D
+        </label>
+      </div>
+
+      <div class="setup-footer">
+        <div class="count-note">Đang chọn: <strong id="matchCount">40</strong> câu hỏi phù hợp</div>
+        <button id="btnStart" type="button" class="btn-primary">Bắt đầu làm bài →</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- QUIZ SCREEN -->
+  <section id="screenQuiz" class="hidden">
+    <div class="quiz-layout">
+      <div class="card">
+        <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="q-meta">
+          <div class="badges">
+            <span class="badge" id="qCounter">Câu 1 / 40</span>
+            <span class="badge exam" id="qExamBadge">Đề 1</span>
+            <span class="badge topic" id="qTopicBadge">Đa thức</span>
+          </div>
+          <button type="button" class="flag-btn" id="btnFlag">🚩 Đánh dấu</button>
+        </div>
+
+        <div class="q-stem" id="qStem"></div>
+        <div class="q-figure hidden" id="qFigure"></div>
+        <div class="options-grid" id="optionsGrid"></div>
+        <div class="explain-box hidden" id="explainBox"></div>
+
+        <div class="q-nav-actions">
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-secondary" id="btnPrev">← Câu trước</button>
+            <button type="button" class="btn-secondary" id="btnNext">Câu tiếp →</button>
+          </div>
+          <button type="button" class="btn-primary" id="btnFinish" style="padding:10px 18px; font-size:14px;">Nộp bài</button>
+        </div>
+      </div>
+
+      <aside class="card nav-side">
+        <h3>Danh sách câu hỏi</h3>
+        <div class="q-grid" id="qGrid"></div>
+        <div class="legend">
+          <span><i style="background:#eff6ff;border:1px solid #93c5fd;"></i>Đã chọn</span>
+          <span><i style="background:#dcfce7;border:1px solid #15803d;"></i>Đúng</span>
+          <span><i style="background:#fee2e2;border:1px solid #b91c1c;"></i>Sai</span>
+          <span><i style="background:#d97706;"></i>Đánh dấu</span>
+        </div>
+        <div style="font-size:12.5px; color:var(--muted-2); line-height:1.45;">
+          Phím tắt: <strong>A/B/C/D</strong> hoặc <strong>1–4</strong> để chọn đáp án, <strong>← / →</strong> chuyển câu.
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- RESULT SCREEN -->
+  <section id="screenResult" class="hidden">
+    <div class="card">
+      <div class="result-banner">
+        <div class="score-ring" id="scoreRing">
+          <div class="score-ring-inner">
+            <span class="big" id="resScore10">0</span>
+            <span class="sm">điểm / 10</span>
+          </div>
+        </div>
+        <div>
+          <h2 id="resTitle" style="font-size:22px; font-weight:800; margin-bottom:4px;">Hoàn thành bài làm!</h2>
+          <p id="resSubtitle" style="color:var(--muted); font-size:14.5px;"></p>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="btn-primary" id="btnRetryWrong">Làm lại câu sai</button>
+          <button type="button" class="btn-secondary" id="btnNewQuiz">Chọn đề khác</button>
+        </div>
+      </div>
+
+      <h3 style="font-size:16px; font-weight:800; margin-bottom:4px;">Thống kê theo chuyên đề</h3>
+      <div class="topic-bars" id="topicBars"></div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+        <h3 style="font-size:16px; font-weight:800;">Xem lại chi tiết đáp án</h3>
+        <div class="chip-group" id="reviewFilterChips">
+          <button type="button" class="chip selected" data-rf="all">Tất cả</button>
+          <button type="button" class="chip" data-rf="wrong">Chỉ câu sai / bỏ qua</button>
+          <button type="button" class="chip" data-rf="correct">Chỉ câu đúng</button>
+        </div>
+      </div>
+      <div id="reviewList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-backdrop hidden" id="confirmModal">
+  <div class="modal-box">
+    <h3>Xác nhận nộp bài?</h3>
+    <p id="confirmText">Bạn còn câu chưa trả lời. Bạn có chắc muốn nộp bài ngay bây giờ không?</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" id="btnCancelModal">Tiếp tục làm</button>
+      <button type="button" class="btn-primary" id="btnConfirmSubmit">Nộp bài ngay</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  // Helpers to build crisp offline math HTML
+  function f(num, den) {
+    return '<span class="frac"><span class="num">' + num + '</span><span class="den">' + den + '</span></span>';
+  }
+  function ang(ch) {
+    return '<span class="hat">' + ch + '</span>';
+  }
+  function sq(inner) {
+    return '<span class="radic"><span class="radic-sym">√</span><span class="radic-body">' + inner + '</span></span>';
+  }
+
+  // Inline SVG Diagram Generators (clean, accurate, high-contrast)
+  const SVGS = {
+
+    t6_d1_c7: `<svg viewBox="0 0 560 135" width="560" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="12">
+      <!-- Hinh 1: Bien bao tam giac "CHAM lai" (khong co tam doi xung) -->
+      <g transform="translate(10,5)">
+        <polygon points="56,12 10,96 102,96" fill="#fef08a" stroke="#dc2626" stroke-width="5" stroke-linejoin="round"/>
+        <text x="56" y="64" text-anchor="middle" font-weight="bold" font-size="12" fill="#0f172a">CHẬM</text>
+        <text x="56" y="80" text-anchor="middle" font-weight="bold" font-size="11" fill="#0f172a">lại</text>
+        <text x="56" y="120" text-anchor="middle" font-weight="bold" fill="#0f172a">Hình 1</text>
+      </g>
+      <!-- Hinh 2: Chiec thang (khong doi xung tam hoan toan do goc nghieng) -->
+      <g transform="translate(150,5)">
+        <line x1="36" y1="96" x2="58" y2="10" stroke="#a16207" stroke-width="5" stroke-linecap="round"/>
+        <line x1="68" y1="96" x2="90" y2="10" stroke="#a16207" stroke-width="5" stroke-linecap="round"/>
+        <line x1="53" y1="24" x2="86" y2="24" stroke="#ca8a04" stroke-width="4"/>
+        <line x1="49" y1="42" x2="82" y2="42" stroke="#ca8a04" stroke-width="4"/>
+        <line x1="44" y1="60" x2="77" y2="60" stroke="#ca8a04" stroke-width="4"/>
+        <line x1="40" y1="78" x2="73" y2="78" stroke="#ca8a04" stroke-width="4"/>
+        <text x="60" y="120" text-anchor="middle" font-weight="bold" fill="#0f172a">Hình 2</text>
+      </g>
+      <!-- Hinh 3: Chong chong 4 canh (co tam doi xung!) -->
+      <g transform="translate(290,5)">
+        <g transform="translate(56,56)">
+          <path d="M0,0 C-4,-22 10,-42 28,-40 C16,-20 12,-10 0,0Z" fill="#ef4444" stroke="#0f172a" stroke-width="1.5"/>
+          <path d="M0,0 C22,-4 42,10 40,28 C20,16 10,12 0,0Z" fill="#f59e0b" stroke="#0f172a" stroke-width="1.5"/>
+          <path d="M0,0 C4,22 -10,42 -28,40 C-16,20 -12,10 0,0Z" fill="#3b82f6" stroke="#0f172a" stroke-width="1.5"/>
+          <path d="M0,0 C-22,4 -42,-10 -40,-28 C-20,-16 -10,-12 0,0Z" fill="#10b981" stroke="#0f172a" stroke-width="1.5"/>
+          <circle cx="0" cy="0" r="5" fill="#fde047" stroke="#0f172a" stroke-width="1.5"/>
+        </g>
+        <text x="56" y="120" text-anchor="middle" font-weight="bold" fill="#0f172a">Hình 3</text>
+      </g>
+      <!-- Hinh 4: Ngoi sao 5 canh (khong co tam doi xung) -->
+      <g transform="translate(430,5)">
+        <polygon points="56,10 68,40 100,42 75,62 83,94 56,76 29,94 37,62 12,42 44,40" fill="#facc15" stroke="#854d0e" stroke-width="2" stroke-linejoin="round"/>
+        <text x="56" y="120" text-anchor="middle" font-weight="bold" fill="#0f172a">Hình 4</text>
+      </g>
+    </svg>`,
+
+    t6_d2_c7: `<svg viewBox="0 0 520 135" width="520" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="12">
+      <!-- (a) O khoa (co truc doi xung doc) -->
+      <g transform="translate(10,8)">
+        <path d="M36,42 V28 A20,20 0 0,1 76,28 V42" fill="none" stroke="#0f172a" stroke-width="4"/>
+        <circle cx="56" cy="68" r="28" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.5"/>
+        <circle cx="56" cy="64" r="5" fill="#0f172a"/>
+        <path d="M53,68 L59,68 L58,79 L54,79 Z" fill="#0f172a"/>
+        <text x="56" y="116" text-anchor="middle" font-weight="bold">Hình (a)</text>
+      </g>
+      <!-- (b) Ly nuoc (co truc doi xung doc) -->
+      <g transform="translate(140,8)">
+        <polygon points="30,22 82,22 72,92 40,92" fill="#e0f2fe" stroke="#0f172a" stroke-width="2.5"/>
+        <ellipse cx="56" cy="22" rx="26" ry="7" fill="#bae6fd" stroke="#0f172a" stroke-width="2"/>
+        <ellipse cx="56" cy="92" rx="16" ry="4" fill="#e0f2fe" stroke="#0f172a" stroke-width="2"/>
+        <text x="56" y="116" text-anchor="middle" font-weight="bold">Hình (b)</text>
+      </g>
+      <!-- (c) Goc cong chu L (KHONG co truc doi xung) -->
+      <g transform="translate(270,8)">
+        <path d="M34,94 V38 A26,26 0 0,1 60,12 H76 V34 H64 A10,10 0 0,0 54,44 V94 Z" fill="#f1f5f9" stroke="#0f172a" stroke-width="2.5"/>
+        <text x="56" y="116" text-anchor="middle" font-weight="bold">Hình (c)</text>
+      </g>
+      <!-- (d) Dien thoai ban co dien (co truc doi xung doc) -->
+      <g transform="translate(400,8)">
+        <rect x="26" y="54" width="60" height="36" rx="6" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.5"/>
+        <circle cx="56" cy="72" r="12" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="56" cy="72" r="4" fill="#0f172a"/>
+        <path d="M18,46 Q56,14 94,46 L86,54 Q56,30 26,54 Z" fill="#cbd5e1" stroke="#0f172a" stroke-width="2.5"/>
+        <text x="56" y="116" text-anchor="middle" font-weight="bold">Hình (d)</text>
+      </g>
+    </svg>`,
+
+    t6_d3_c7: `<svg viewBox="0 0 540 125" width="540" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="12">
+      <!-- Hinh 1: Tam giac thuong (KHONG co truc doi xung) -->
+      <g transform="translate(10,10)">
+        <polygon points="40,16 10,82 106,82" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.6"/>
+        <text x="58" y="106" text-anchor="middle" font-weight="bold">Hình 1</text>
+      </g>
+      <!-- Hinh 2: Hinh thoi -->
+      <g transform="translate(145,10)">
+        <polygon points="56,10 100,49 56,88 12,49" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.6"/>
+        <text x="56" y="106" text-anchor="middle" font-weight="bold">Hình 2</text>
+      </g>
+      <!-- Hinh 3: Hinh chu nhat -->
+      <g transform="translate(275,10)">
+        <rect x="10" y="20" width="96" height="62" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.6"/>
+        <text x="58" y="106" text-anchor="middle" font-weight="bold">Hình 3</text>
+      </g>
+      <!-- Hinh 4: Hinh thang can -->
+      <g transform="translate(410,10)">
+        <polygon points="28,22 88,22 108,82 8,82" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.6"/>
+        <text x="58" y="106" text-anchor="middle" font-weight="bold">Hình 4</text>
+      </g>
+    </svg>`,
+
+    t6_d3_c8: `<svg viewBox="0 0 540 130" width="540" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="12">
+      <!-- Hinh 1: Dia + nia/muong -->
+      <g transform="translate(10,8)">
+        <circle cx="56" cy="52" r="38" fill="#fff" stroke="#0f172a" stroke-width="5"/>
+        <line x1="45" y1="30" x2="45" y2="74" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+        <path d="M39,30 V44 H51 V30" fill="none" stroke="#0f172a" stroke-width="3"/>
+        <ellipse cx="67" cy="40" rx="7" ry="11" fill="#0f172a"/>
+        <line x1="67" y1="50" x2="67" y2="74" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+        <text x="56" y="114" text-anchor="middle" font-weight="bold">Hình 1</text>
+      </g>
+      <!-- Hinh 2: Bong lua -->
+      <g transform="translate(145,8)">
+        <line x1="56" y1="14" x2="56" y2="92" stroke="#0f172a" stroke-width="3"/>
+        <ellipse cx="44" cy="30" rx="6" ry="12" transform="rotate(-35 44 30)" fill="#0f172a"/>
+        <ellipse cx="68" cy="30" rx="6" ry="12" transform="rotate(35 68 30)" fill="#0f172a"/>
+        <ellipse cx="44" cy="50" rx="6" ry="12" transform="rotate(-35 44 50)" fill="#0f172a"/>
+        <ellipse cx="68" cy="50" rx="6" ry="12" transform="rotate(35 68 50)" fill="#0f172a"/>
+        <ellipse cx="44" cy="70" rx="6" ry="12" transform="rotate(-35 44 70)" fill="#0f172a"/>
+        <ellipse cx="68" cy="70" rx="6" ry="12" transform="rotate(35 68 70)" fill="#0f172a"/>
+        <text x="56" y="114" text-anchor="middle" font-weight="bold">Hình 2</text>
+      </g>
+      <!-- Hinh 3: Hoa 6 canh (CO TAM DOI XUNG!) -->
+      <g transform="translate(280,8)">
+        <g transform="translate(56,52)">
+          <ellipse cx="0" cy="-24" rx="11" ry="18" fill="#0f172a"/>
+          <ellipse cx="0" cy="-24" rx="11" ry="18" transform="rotate(60)" fill="#0f172a"/>
+          <ellipse cx="0" cy="-24" rx="11" ry="18" transform="rotate(120)" fill="#0f172a"/>
+          <ellipse cx="0" cy="-24" rx="11" ry="18" transform="rotate(180)" fill="#0f172a"/>
+          <ellipse cx="0" cy="-24" rx="11" ry="18" transform="rotate(240)" fill="#0f172a"/>
+          <ellipse cx="0" cy="-24" rx="11" ry="18" transform="rotate(300)" fill="#0f172a"/>
+          <circle cx="0" cy="0" r="10" fill="#fff"/>
+          <circle cx="0" cy="0" r="5" fill="#0f172a"/>
+        </g>
+        <text x="56" y="114" text-anchor="middle" font-weight="bold">Hình 3</text>
+      </g>
+      <!-- Hinh 4: Vuong mien -->
+      <g transform="translate(415,8)">
+        <path d="M18,74 L26,34 L46,56 L56,28 L66,56 L86,34 L94,74 Z" fill="#0f172a"/>
+        <circle cx="24" cy="28" r="4" fill="#0f172a"/>
+        <circle cx="56" cy="21" r="4" fill="#0f172a"/>
+        <circle cx="88" cy="28" r="4" fill="#0f172a"/>
+        <rect x="20" y="78" width="72" height="8" rx="4" fill="#0f172a"/>
+        <text x="56" y="114" text-anchor="middle" font-weight="bold">Hình 4</text>
+      </g>
+    </svg>`,
+
+    t6_d4_c7: `<svg viewBox="0 0 540 128" width="540" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="12">
+      <!-- Hinh 1: STOP (chu STOP lam khong doi xung truc) -->
+      <g transform="translate(10,8)">
+        <polygon points="36,12 76,12 96,32 96,72 76,92 36,92 16,72 16,32" fill="#dc2626" stroke="#fff" stroke-width="3"/>
+        <text x="56" y="59" text-anchor="middle" font-weight="bold" font-size="22" fill="#fff">STOP</text>
+        <text x="56" y="112" text-anchor="middle" font-weight="bold">Hình 1</text>
+      </g>
+      <!-- Hinh 2: Hai mui ten nguoc chieu -->
+      <g transform="translate(145,8)">
+        <polygon points="56,12 10,92 102,92" fill="#fef08a" stroke="#dc2626" stroke-width="5" stroke-linejoin="round"/>
+        <line x1="47" y1="42" x2="47" y2="78" stroke="#0f172a" stroke-width="4"/><polygon points="47,84 40,72 54,72" fill="#0f172a"/>
+        <line x1="65" y1="48" x2="65" y2="82" stroke="#0f172a" stroke-width="4"/><polygon points="65,40 58,52 72,52" fill="#0f172a"/>
+        <text x="56" y="112" text-anchor="middle" font-weight="bold">Hình 2</text>
+      </g>
+      <!-- Hinh 3: Duong hep hai ben (CO TRUC DOI XUNG DOC!) -->
+      <g transform="translate(280,8)">
+        <polygon points="56,12 10,92 102,92" fill="#fef08a" stroke="#dc2626" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M44,44 C44,58 50,62 50,74 V84" fill="none" stroke="#0f172a" stroke-width="4.5"/>
+        <path d="M68,44 C68,58 62,62 62,74 V84" fill="none" stroke="#0f172a" stroke-width="4.5"/>
+        <text x="56" y="112" text-anchor="middle" font-weight="bold">Hình 3</text>
+      </g>
+      <!-- Hinh 4: Tre em qua duong -->
+      <g transform="translate(415,8)">
+        <polygon points="56,12 10,92 102,92" fill="#fff" stroke="#dc2626" stroke-width="5" stroke-linejoin="round"/>
+        <circle cx="48" cy="54" r="5" fill="#0f172a"/><path d="M48,59 L42,80 M48,59 L54,80" stroke="#0f172a" stroke-width="3.5"/>
+        <circle cx="65" cy="58" r="4" fill="#0f172a"/><path d="M65,62 L61,80 M65,62 L70,80" stroke="#0f172a" stroke-width="3"/>
+        <text x="56" y="112" text-anchor="middle" font-weight="bold">Hình 4</text>
+      </g>
+    </svg>`,
+
+    t6_d5_c7: `<svg viewBox="0 0 540 125" width="540" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="12">
+      <!-- Hinh 1: Hinh thang vuong -->
+      <g transform="translate(10,10)">
+        <polygon points="16,28 98,18 98,82 16,82" fill="#3b82f6" stroke="#0f172a" stroke-width="2.5"/>
+        <text x="56" y="106" text-anchor="middle" font-weight="bold">Hình 1</text>
+      </g>
+      <!-- Hinh 2: Mui ten cong 1 chieu -->
+      <g transform="translate(145,10)">
+        <path d="M22,74 A36,42 0 0,1 88,52" fill="none" stroke="#3b82f6" stroke-width="9" stroke-linecap="round"/>
+        <polygon points="94,68 76,52 98,46" fill="#3b82f6" stroke="#0f172a" stroke-width="1.5"/>
+        <text x="56" y="106" text-anchor="middle" font-weight="bold">Hình 2</text>
+      </g>
+      <!-- Hinh 3: Dam may -->
+      <g transform="translate(280,10)">
+        <path d="M28,74 A16,16 0 0,1 26,44 A18,18 0 0,1 56,28 A18,18 0 0,1 84,40 A16,16 0 0,1 86,70 Z" fill="#3b82f6" stroke="#0f172a" stroke-width="2.5"/>
+        <text x="56" y="106" text-anchor="middle" font-weight="bold">Hình 3</text>
+      </g>
+      <!-- Hinh 4: Ngoi sao 5 canh (CO TRUC DOI XUNG!) -->
+      <g transform="translate(415,10)">
+        <polygon points="56,10 68,40 100,42 75,62 83,92 56,74 29,92 37,62 12,42 44,40" fill="#3b82f6" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+        <text x="56" y="106" text-anchor="middle" font-weight="bold">Hình 4</text>
+      </g>
+    </svg>`,
+
+    t6_d5_c8: `<svg viewBox="0 0 540 130" width="540" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="12">
+      <!-- Hinh 1: Hoa van gach bong doi xung tam -->
+      <g transform="translate(10,8)">
+        <rect x="16" y="14" width="80" height="80" fill="#fef08a" stroke="#0f172a" stroke-width="2"/>
+        <polygon points="56,14 68,42 96,54 68,66 56,94 44,66 16,54 44,42" fill="#0d9488"/>
+        <polygon points="56,28 64,46 82,54 64,62 56,80 48,62 30,54 48,46" fill="#22c55e"/>
+        <circle cx="56" cy="54" r="10" fill="#ef4444"/>
+        <text x="56" y="114" text-anchor="middle" font-weight="bold">Hình 1</text>
+      </g>
+      <!-- Hinh 2: Bien tron xanh xe dap / ngua -->
+      <g transform="translate(145,8)">
+        <circle cx="56" cy="54" r="38" fill="#0284c7" stroke="#0f172a" stroke-width="2"/>
+        <line x1="18" y1="54" x2="94" y2="54" stroke="#fff" stroke-width="4"/>
+        <circle cx="44" cy="40" r="6" fill="none" stroke="#fff" stroke-width="2.5"/>
+        <circle cx="68" cy="40" r="6" fill="none" stroke="#fff" stroke-width="2.5"/>
+        <rect x="38" y="64" width="36" height="12" rx="3" fill="#fff"/>
+        <text x="56" y="114" text-anchor="middle" font-weight="bold">Hình 2</text>
+      </g>
+      <!-- Hinh 3: Con buom (chi doi xung truc) -->
+      <g transform="translate(280,8)">
+        <ellipse cx="38" cy="42" rx="18" ry="14" transform="rotate(-25 38 42)" fill="#fb923c" stroke="#9a3412" stroke-width="2"/>
+        <ellipse cx="74" cy="42" rx="18" ry="14" transform="rotate(25 74 42)" fill="#fb923c" stroke="#9a3412" stroke-width="2"/>
+        <ellipse cx="42" cy="66" rx="12" ry="14" transform="rotate(20 42 66)" fill="#fdba74" stroke="#9a3412" stroke-width="2"/>
+        <ellipse cx="70" cy="66" rx="12" ry="14" transform="rotate(-20 70 66)" fill="#fdba74" stroke="#9a3412" stroke-width="2"/>
+        <ellipse cx="56" cy="54" rx="4" ry="20" fill="#451a03"/>
+        <text x="56" y="114" text-anchor="middle" font-weight="bold">Hình 3</text>
+      </g>
+      <!-- Hinh 4: Bien tam giac duong sat -->
+      <g transform="translate(415,8)">
+        <polygon points="56,14 12,90 100,90" fill="#fef08a" stroke="#dc2626" stroke-width="5" stroke-linejoin="round"/>
+        <line x1="36" y1="68" x2="76" y2="68" stroke="#0f172a" stroke-width="3"/>
+        <line x1="42" y1="54" x2="42" y2="82" stroke="#0f172a" stroke-width="3"/>
+        <line x1="56" y1="54" x2="56" y2="82" stroke="#0f172a" stroke-width="3"/>
+        <line x1="70" y1="54" x2="70" y2="82" stroke="#0f172a" stroke-width="3"/>
+        <text x="56" y="114" text-anchor="middle" font-weight="bold">Hình 4</text>
+      </g>
+    </svg>`
+
+  };
+
+  const EXAMS = [
+    { id: "all", label: "Tất cả 5 đề (40)" },
+    { id: "de1", label: "Đề 1" },
+    { id: "de2", label: "Đề 2" },
+    { id: "de3", label: "Đề 3" },
+    { id: "de4", label: "Đề 4" },
+    { id: "de5", label: "Đề 5" }
+  ];
+
+  const TOPICS = [
+    { id: "all", label: "Tất cả chuyên đề" },
+    { id: "chiahet", label: "Dấu hiệu chia hết" },
+    { id: "sonto", label: "Số nguyên tố & Phân tích TSNT" },
+    { id: "songuyen", label: "Số nguyên & Thứ tự" },
+    { id: "pheptinh", label: "Phép tính, bội & ước số nguyên" },
+    { id: "doixung", label: "Đối xứng trục & Đối xứng tâm" }
+  ];
+  const TOPIC_MAP = Object.fromEntries(TOPICS.map(t => [t.id, t.label]));
+  const EXAM_MAP = {de1: "Đề 1", de2: "Đề 2", de3: "Đề 3", de4: "Đề 4", de5: "Đề 5"};
+
+  // 48 Verified Questions from 6 Toán 8 Cuối HK1 Exams
+  const QUESTIONS = [
+
+    // ===== ĐỀ 1 =====
+    { id: "t6_d1_1", exam: "de1", qno: 1, topic: "chiahet",
+      stem: "Trong các số sau, số nào chia hết cho 9?",
+      opts: ["123", "459", "512", "704"], ans: 1,
+      exp: "Tổng các chữ số của 459 là 4 + 5 + 9 = 18, chia hết cho 9 nên 459 ⋮ 9." },
+    { id: "t6_d1_2", exam: "de1", qno: 2, topic: "sonto",
+      stem: "Phân tích số 36 ra thừa số nguyên tố ta được:",
+      opts: ['<span class="m">2<sup>2</sup> · 9</span>', '<span class="m">4 · 3<sup>2</sup></span>', '<span class="m">2<sup>2</sup> · 3<sup>2</sup></span>', '<span class="m">2 · 3<sup>3</sup></span>'], ans: 2,
+      exp: 'Ta có 36 = 4 · 9 = <span class="m">2<sup>2</sup> · 3<sup>2</sup></span> (các thừa số 2 và 3 đều là số nguyên tố).' },
+    { id: "t6_d1_3", exam: "de1", qno: 3, topic: "songuyen",
+      stem: "Số liền trước của số nguyên −11 là:",
+      opts: ["−10", "−12", "10", "12"], ans: 1,
+      exp: "Số liền trước của một số nguyên nhỏ hơn số đó 1 đơn vị: −11 − 1 = −12." },
+    { id: "t6_d1_4", exam: "de1", qno: 4, topic: "songuyen",
+      stem: "Sắp xếp các số −11; 3; −6; 0 theo thứ tự tăng dần là:",
+      opts: ["−11; −6; 0; 3", "−6; −11; 0; 3", "3; 0; −6; −11", "0; −6; −11; 3"], ans: 0,
+      exp: "Trên trục số từ trái sang phải: −11 &lt; −6 &lt; 0 &lt; 3." },
+    { id: "t6_d1_5", exam: "de1", qno: 5, topic: "songuyen",
+      stem: "Số đối của −37 là:",
+      opts: ["−37", "37", "−73", "73"], ans: 1,
+      exp: "Hai số đối nhau có tổng bằng 0, nên số đối của −37 là 37." },
+    { id: "t6_d1_6", exam: "de1", qno: 6, topic: "pheptinh",
+      stem: "Kết quả của phép chia (−117) : 9 là:",
+      opts: ["−13", "13", "31", "−31"], ans: 0,
+      exp: "Thương của hai số nguyên khác dấu mang dấu âm: (−117) : 9 = −(117 : 9) = −13." },
+    { id: "t6_d1_7", exam: "de1", qno: 7, topic: "doixung",
+      stem: "Quan sát 4 hình phẳng dưới đây. Hình nào là hình có tâm đối xứng?",
+      fig: "t6_d1_c7", opts: ["Hình 1", "Hình 2", "Hình 3", "Hình 4"], ans: 2,
+      exp: "Chong chóng 4 cánh (<strong>Hình 3</strong>) khi quay nửa vòng (180°) quanh tâm vẫn trùng khít với chính nó nên có tâm đối xứng." },
+    { id: "t6_d1_8", exam: "de1", qno: 8, topic: "doixung",
+      stem: "Hình lục giác đều có bao nhiêu trục đối xứng?",
+      opts: ["2", "3", "4", "6"], ans: 3,
+      exp: "Hình lục giác đều có đúng <strong>6 trục đối xứng</strong> (3 đường chéo chính và 3 đường thẳng đi qua trung điểm cặp cạnh đối diện)." },
+
+    // ===== ĐỀ 2 =====
+    { id: "t6_d2_1", exam: "de2", qno: 1, topic: "chiahet",
+      stem: "Trong các số sau, số nào chia hết cho cả 2 và 5?",
+      opts: ["124", "235", "450", "602"], ans: 2,
+      exp: "Số chia hết cho cả 2 và 5 có chữ số tận cùng là 0 → 450." },
+    { id: "t6_d2_2", exam: "de2", qno: 2, topic: "sonto",
+      stem: "Số nào dưới đây là số nguyên tố?",
+      opts: ["1", "113", "9", "115"], ans: 1,
+      exp: "1 không là số nguyên tố; 9 = 3²; 115 ⋮ 5; chỉ <strong>113</strong> chỉ chia hết cho 1 và chính nó nên là số nguyên tố." },
+    { id: "t6_d2_3", exam: "de2", qno: 3, topic: "songuyen",
+      stem: "Trong các số sau, số nào là số nguyên âm?",
+      opts: ["0", "+12", "−15", "−3,4"], ans: 2,
+      exp: "−15 là số nguyên âm (−3,4 là số thập phân âm, không phải số nguyên)." },
+    { id: "t6_d2_4", exam: "de2", qno: 4, topic: "songuyen",
+      stem: "Khẳng định nào sau đây đúng?",
+      opts: ["−10 &gt; −5", "8 &lt; −12", "0 &lt; −3", "−7 &lt; −2"], ans: 3,
+      exp: "Vì 7 &gt; 2 nên −7 &lt; −2." },
+    { id: "t6_d2_5", exam: "de2", qno: 5, topic: "songuyen",
+      stem: "Số đối của số nguyên −18 là:",
+      opts: ["−18", "18", "0", "1,8"], ans: 1,
+      exp: "Số đối của −18 là 18." },
+    { id: "t6_d2_6", exam: "de2", qno: 6, topic: "pheptinh",
+      stem: "Trong các số sau, số nào là bội của −6?",
+      opts: ["−3", "2", "18", "−10"], ans: 2,
+      exp: "18 = (−6) · (−3) nên 18 chia hết cho −6, tức 18 là bội của −6." },
+    { id: "t6_d2_7", exam: "de2", qno: 7, topic: "doixung",
+      stem: "Trong các hình bên, hình nào có trục đối xứng?",
+      fig: "t6_d2_c7",
+      opts: ["Hình (a), Hình (b), Hình (c)", "Hình (a), Hình (b), Hình (d)", "Cả 4 hình", "Hình (b), Hình (c), Hình (d)"], ans: 1,
+      exp: "Ổ khóa (a), ly nước (b) và điện thoại bàn (d) đều có trục đối xứng thẳng đứng; chỉ hình (c) không có trục đối xứng." },
+    { id: "t6_d2_8", exam: "de2", qno: 8, topic: "doixung",
+      stem: "Hình nào sau đây <strong>không</strong> có tâm đối xứng?",
+      opts: ["Hình thoi", "Hình chữ nhật", "Hình thang cân", "Hình vuông"], ans: 2,
+      exp: "Hình thoi, hình chữ nhật và hình vuông đều có tâm đối xứng. Hình thang cân chỉ có trục đối xứng, không có tâm đối xứng." },
+
+    // ===== ĐỀ 3 =====
+    { id: "t6_d3_1", exam: "de3", qno: 1, topic: "chiahet",
+      stem: 'Thay chữ số thích hợp vào dấu * để số <span class="m" style="text-decoration:overline;">237*</span> chia hết cho 5 mà không chia hết cho 2 là:',
+      opts: ["2", "5", "6", "9"], ans: 1,
+      exp: "Để chia hết cho 5 mà không chia hết cho 2 thì chữ số tận cùng phải là 5." },
+    { id: "t6_d3_2", exam: "de3", qno: 2, topic: "sonto",
+      stem: "Kết quả phân tích ra thừa số nguyên tố của số 78 là:",
+      opts: ['<span class="m">2<sup>2</sup> · 3 · 13</span>', '<span class="m">2 · 3<sup>2</sup> · 13</span>', '<span class="m">2 · 3 · 13</span>', '<span class="m">2 · 3 · 13<sup>2</sup></span>'], ans: 2,
+      exp: "78 = 2 · 39 = 2 · 3 · 13." },
+    { id: "t6_d3_3", exam: "de3", qno: 3, topic: "songuyen",
+      stem: "Trong các số sau, số nào là số nguyên âm?",
+      opts: ["0", "22", "15", "−20"], ans: 3,
+      exp: "Chỉ −20 mang dấu âm và là số nguyên nên là số nguyên âm." },
+    { id: "t6_d3_4", exam: "de3", qno: 4, topic: "songuyen",
+      stem: "Khẳng định nào sau đây là <strong>đúng</strong>?",
+      opts: ["−120 &gt; 6", "4 &gt; 0", "−2 &lt; −7", "8 &lt; −9"], ans: 1,
+      exp: "Mọi số nguyên dương đều lớn hơn 0 nên 4 &gt; 0 là khẳng định đúng." },
+    { id: "t6_d3_5", exam: "de3", qno: 5, topic: "songuyen",
+      stem: "Số đối của số 32 là:",
+      opts: ["−32", "23", "−23", "32"], ans: 0,
+      exp: "Số đối của số nguyên dương 32 là −32." },
+    { id: "t6_d3_6", exam: "de3", qno: 6, topic: "pheptinh",
+      stem: "Số nào sau đây là bội của −8?",
+      opts: ["4", "−2", "1", "16"], ans: 3,
+      exp: "16 = (−8) · (−2) nên 16 là bội của −8." },
+    { id: "t6_d3_7", exam: "de3", qno: 7, topic: "doixung",
+      stem: "Trong các hình dưới đây, hình nào <strong>không</strong> có trục đối xứng?",
+      fig: "t6_d3_c7", opts: ["Hình 1", "Hình 2", "Hình 3", "Hình 4"], ans: 0,
+      exp: "<strong>Hình 1</strong> (tam giác thường) không có trục đối xứng. Hình thoi, hình chữ nhật và hình thang cân đều có trục đối xứng." },
+    { id: "t6_d3_8", exam: "de3", qno: 8, topic: "doixung",
+      stem: "Hình nào sau đây có tâm đối xứng?",
+      fig: "t6_d3_c8", opts: ["Hình 1", "Hình 2", "Hình 3", "Hình 4"], ans: 2,
+      exp: "Bông hoa 6 cánh đều (<strong>Hình 3</strong>) khi quay 180° quanh tâm trùng khít với chính nó nên có tâm đối xứng." },
+
+    // ===== ĐỀ 4 =====
+    { id: "t6_d4_1", exam: "de4", qno: 1, topic: "chiahet",
+      stem: "Trong các số sau, số nào chia hết cho cả 2 và 5?",
+      opts: ["265", "379", "462", "950"], ans: 3,
+      exp: "Số chia hết cho cả 2 và 5 phải có chữ số tận cùng là 0 → 950." },
+    { id: "t6_d4_2", exam: "de4", qno: 2, topic: "sonto",
+      stem: "Số nào sau đây là số nguyên tố?",
+      opts: ["6", "4", "5", "8"], ans: 2,
+      exp: "5 lớn hơn 1 và chỉ có đúng hai ước là 1 và 5 nên là số nguyên tố." },
+    { id: "t6_d4_3", exam: "de4", qno: 3, topic: "songuyen",
+      stem: "Khẳng định nào sau đây là đúng?",
+      opts: ['<span class="m">2 ∉ ℤ</span>', '<span class="m">−4 ∈ ℤ</span>', '<span class="m">5,3 ∈ ℤ</span>', '<span class="m">9 ∉ ℤ</span>'], ans: 1,
+      exp: '−4 là số nguyên âm nên <span class="m">−4 ∈ ℤ</span>.' },
+    { id: "t6_d4_4", exam: "de4", qno: 4, topic: "songuyen",
+      stem: "Sắp xếp các số nguyên −8; −10; 9; 0; 3 theo thứ tự tăng dần là:",
+      opts: ["−10; −8; 0; 3; 9", "−8; −10; 0; 3; 9", "−8; −10; 0; 9; 3", "−10; −8; 0; 9; 3"], ans: 0,
+      exp: "Theo thứ tự tăng dần: −10 &lt; −8 &lt; 0 &lt; 3 &lt; 9." },
+    { id: "t6_d4_5", exam: "de4", qno: 5, topic: "songuyen",
+      stem: "Số đối của số nguyên −29 là:",
+      opts: ["92", "29", "−29", "−92"], ans: 1,
+      exp: "Số đối của −29 là 29." },
+    { id: "t6_d4_6", exam: "de4", qno: 6, topic: "pheptinh",
+      stem: "Tích của (−5) · 4 là:",
+      opts: ["−20", "20", "−1", "−9"], ans: 0,
+      exp: "Tích hai số nguyên khác dấu là số âm: (−5) · 4 = −20." },
+    { id: "t6_d4_7", exam: "de4", qno: 7, topic: "doixung",
+      stem: "Trong các biển báo giao thông sau, biển báo nào có trục đối xứng?",
+      fig: "t6_d4_c7", opts: ["Hình 1", "Hình 2", "Hình 3", "Hình 4"], ans: 2,
+      exp: "Biển báo đường hẹp hai bên (<strong>Hình 3</strong>) đối xứng qua trục thẳng đứng đi qua đỉnh tam giác." },
+    { id: "t6_d4_8", exam: "de4", qno: 8, topic: "doixung",
+      stem: "Hình nào sau đây có tâm đối xứng?",
+      opts: ["Hình thang", "Tam giác vuông", "Tam giác đều", "Hình thoi"], ans: 3,
+      exp: "<strong>Hình thoi</strong> có tâm đối xứng là giao điểm của hai đường chéo." },
+
+    // ===== ĐỀ 5 =====
+    { id: "t6_d5_1", exam: "de5", qno: 1, topic: "chiahet",
+      stem: 'Thay chữ số thích hợp vào dấu * để số <span class="m" style="text-decoration:overline;">361*</span> chia hết cho cả 2 và 3 là:',
+      opts: ["1", "2", "3", "4"], ans: 1,
+      exp: "Tổng 3 + 6 + 1 + * = 10 + *. Với * = 2 ta được số 3612 (chẵn nên chia hết cho 2, tổng chữ số 12 chia hết cho 3)." },
+    { id: "t6_d5_2", exam: "de5", qno: 2, topic: "sonto",
+      stem: "Kết quả phân tích ra thừa số nguyên tố của số 66 là:",
+      opts: ['<span class="m">2 · 3 · 11</span>', '<span class="m">2<sup>2</sup> · 5 · 11</span>', '<span class="m">2 · 5 · 11</span>', '<span class="m">2 · 3<sup>2</sup> · 11</span>'], ans: 0,
+      exp: "66 = 2 · 33 = 2 · 3 · 11." },
+    { id: "t6_d5_3", exam: "de5", qno: 3, topic: "songuyen",
+      stem: "Có bao nhiêu số nguyên âm trong các số 0; 9; −8; 15; −6?",
+      opts: ["4", "3", "5", "2"], ans: 3,
+      exp: "Có 2 số nguyên âm là −8 và −6 (số 0 không là số âm cũng không là số dương)." },
+    { id: "t6_d5_4", exam: "de5", qno: 4, topic: "songuyen",
+      stem: "Khẳng định nào sau đây là <strong>đúng</strong>?",
+      opts: ["12 &gt; 13", "15 &lt; 0", "9 &gt; −15", "−18 &lt; −92"], ans: 2,
+      exp: "Mọi số nguyên dương đều lớn hơn mọi số nguyên âm nên 9 &gt; −15 là đúng." },
+    { id: "t6_d5_5", exam: "de5", qno: 5, topic: "songuyen",
+      stem: "Số đối của số 462 là:",
+      opts: ["−246", "264", "−462", "426"], ans: 2,
+      exp: "Số đối của 462 là −462." },
+    { id: "t6_d5_6", exam: "de5", qno: 6, topic: "pheptinh",
+      stem: "Số nào sau đây là ước của −4?",
+      opts: ["8", "2", "0", "6"], ans: 1,
+      exp: "Vì (−4) ⋮ 2 nên 2 là ước của −4." },
+    { id: "t6_d5_7", exam: "de5", qno: 7, topic: "doixung",
+      stem: "Trong các hình dưới đây, hình nào có trục đối xứng?",
+      fig: "t6_d5_c7", opts: ["Hình 1", "Hình 2", "Hình 3", "Hình 4"], ans: 3,
+      exp: "Ngôi sao 5 cánh đều (<strong>Hình 4</strong>) có 5 trục đối xứng." },
+    { id: "t6_d5_8", exam: "de5", qno: 8, topic: "doixung",
+      stem: "Trong các hình dưới đây, hình nào có tâm đối xứng?",
+      fig: "t6_d5_c8", opts: ["Hình 1", "Hình 2", "Hình 3", "Hình 4"], ans: 0,
+      exp: "Hoa văn gạch bông đối xứng đều 4 phía (<strong>Hình 1</strong>) có tâm đối xứng ở chính giữa." }
+
+  ];
+
+
+  // Hoán vị chéo các câu hỏi tương đương giữa 6 đề (giữ đúng cấu trúc 8 câu/đề: 1 ĐT, 2 HĐT, 1 TG, 1 Thales, 1 ĐTB, 1 PG, 1 TK)
+  // giúp không đề nào trùng y hệt thứ tự hay tổ hợp câu với đề gốc.
+  (function permuteExamsByTopic() {
+    const examOrder = ["de1", "de2", "de3", "de4", "de5"];
+    const shifts = {
+      chiahet: 2, sonto: 3, songuyen: 1, pheptinh: 4, doixung: 2
+    };
+    const grouped = {};
+    QUESTIONS.forEach(q => {
+      const k = q.topic;
+      if (!grouped[k]) grouped[k] = [];
+      grouped[k].push(q);
+    });
+    Object.keys(grouped).forEach(topic => {
+      const items = grouped[topic];
+      const sh = shifts[topic] || 1;
+      items.forEach((q, idx) => {
+        const targetExamIdx = (idx + sh) % examOrder.length;
+        q.exam = examOrder[targetExamIdx];
+      });
+    });
+    const perExamCount = {};
+    QUESTIONS.forEach(q => {
+      perExamCount[q.exam] = (perExamCount[q.exam] || 0) + 1;
+      q.qno = perExamCount[q.exam];
+    });
+  })();
+
+  // Safe localStorage
+  const STORE_KEY = "toan6_hk1_quiz_v1";
+  let prefs = { best: null, sessions: 0, sound: true };
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) prefs = Object.assign(prefs, JSON.parse(raw));
+  } catch (e) {}
+  function savePrefs() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+
+  // Web Audio API SFX
+  let audioCtx = null;
+  function ensureAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    } catch (e) {}
+  }
+  function playTone(freq, dur, type, delay) {
+    if (!prefs.sound) return;
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      const t = audioCtx.currentTime + (delay || 0);
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.08, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + dur);
+    } catch (e) {}
+  }
+  function sfxCorrect() { playTone(587.33, 0.14, "triangle", 0); playTone(880, 0.22, "triangle", 0.1); }
+  function sfxWrong() { playTone(220, 0.18, "sawtooth", 0); playTone(165, 0.24, "sawtooth", 0.12); }
+  function sfxFinish() { playTone(523.25, 0.14, "triangle", 0); playTone(659.25, 0.14, "triangle", 0.12); playTone(783.99, 0.3, "triangle", 0.24); }
+
+  // App state
+  let state = {
+    exam: "all",
+    topic: "all",
+    mode: "practice",
+    limit: "all",
+    timerSec: 0,
+    shuffleQ: true,
+    shuffleOpt: true,
+    deck: [],       // array of question clones with mapped options
+    idx: 0,
+    answers: {},    // deckIndex -> chosen option index
+    flagged: {},    // deckIndex -> true
+    submitted: false,
+    timeLeft: 0,
+    timerId: null,
+    reviewFilter: "all"
+  };
+
+  // DOM helpers
+  const $ = id => document.getElementById(id);
+
+  function showScreen(name) {
+    $("screenHome").classList.toggle("hidden", name !== "home");
+    $("screenQuiz").classList.toggle("hidden", name !== "quiz");
+    $("screenResult").classList.toggle("hidden", name !== "result");
+    $("btnGoHome").classList.toggle("hidden", name === "home");
+    if (name !== "quiz") {
+      clearInterval(state.timerId);
+      state.timerId = null;
+      $("timerDisplay").classList.add("hidden");
+    }
+  }
+
+  function updateSoundBtn() {
+    $("btnSound").textContent = prefs.sound ? "🔊 Âm thanh" : "🔇 Tắt âm";
+  }
+
+  function updateHomeStats() {
+    $("statBest").textContent = prefs.best !== null ? prefs.best.toFixed(2).replace(".", ",") : "—";
+    $("statSessions").textContent = String(prefs.sessions || 0);
+  }
+
+  function getFilteredPool() {
+    return QUESTIONS.filter(q =>
+      (state.exam === "all" || q.exam === state.exam) &&
+      (state.topic === "all" || q.topic === state.topic)
+    );
+  }
+
+  function updateMatchCount() {
+    const pool = getFilteredPool();
+    $("matchCount").textContent = String(pool.length);
+    $("btnStart").disabled = pool.length === 0;
+  }
+
+  function renderHomeControls() {
+    const ec = $("examChips");
+    ec.innerHTML = "";
+    EXAMS.forEach(ex => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (state.exam === ex.id ? " selected" : "");
+      b.textContent = ex.label;
+      b.addEventListener("click", () => {
+        state.exam = ex.id;
+        renderHomeControls();
+        updateMatchCount();
+      });
+      ec.appendChild(b);
+    });
+
+    const ts = $("topicSelect");
+    if (!ts.options.length) {
+      TOPICS.forEach(tp => {
+        const o = document.createElement("option");
+        o.value = tp.id;
+        o.textContent = tp.label;
+        ts.appendChild(o);
+      });
+    }
+    ts.value = state.topic;
+    updateHomeStats();
+    updateMatchCount();
+  }
+
+  function shuffleArray(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildDeck(baseList) {
+    let list = state.shuffleQ ? shuffleArray(baseList) : baseList.slice();
+    if (state.limit !== "all") {
+      const n = parseInt(state.limit, 10);
+      if (n > 0 && list.length > n) list = list.slice(0, n);
+    }
+    return list.map(q => {
+      const indexed = q.opts.map((html, origIdx) => ({ html, origIdx }));
+      const finalOpts = state.shuffleOpt ? shuffleArray(indexed) : indexed;
+      const newAns = finalOpts.findIndex(o => o.origIdx === q.ans);
+      return {
+        id: q.id,
+        exam: q.exam,
+        qno: q.qno,
+        topic: q.topic,
+        stem: q.stem,
+        fig: q.fig || null,
+        opts: finalOpts.map(o => o.html),
+        ans: newAns,
+        exp: q.exp
+      };
+    });
+  }
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  }
+
+  function startQuiz(customDeck) {
+    ensureAudio();
+    state.deck = customDeck || buildDeck(getFilteredPool());
+    if (!state.deck.length) return;
+    state.idx = 0;
+    state.answers = {};
+    state.flagged = {};
+    state.submitted = false;
+    clearInterval(state.timerId);
+    state.timerId = null;
+
+    if (state.timerSec > 0) {
+      state.timeLeft = state.timerSec;
+      $("timerDisplay").classList.remove("hidden", "danger");
+      $("timerDisplay").textContent = "⏱ " + formatTime(state.timeLeft);
+      state.timerId = setInterval(() => {
+        state.timeLeft--;
+        if (state.timeLeft <= 60) $("timerDisplay").classList.add("danger");
+        $("timerDisplay").textContent = "⏱ " + formatTime(Math.max(0, state.timeLeft));
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+          finalizeQuiz();
+        }
+      }, 1000);
+    } else {
+      $("timerDisplay").classList.add("hidden");
+    }
+
+    showScreen("quiz");
+    renderQuestion();
+  }
+
+  const LETTERS = ["A", "B", "C", "D"];
+
+  function renderQuestion() {
+    const q = state.deck[state.idx];
+    const total = state.deck.length;
+    const chosen = state.answers[state.idx];
+    const hasAnswered = chosen !== undefined;
+    const reveal = state.mode === "practice" && hasAnswered;
+
+    $("qCounter").textContent = `Câu ${state.idx + 1} / ${total}`;
+    $("qExamBadge").textContent = `${EXAM_MAP[q.exam]} • Câu ${q.qno}`;
+    $("qTopicBadge").textContent = TOPIC_MAP[q.topic];
+    $("progressBar").style.width = `${((state.idx + 1) / total) * 100}%`;
+
+    const flagBtn = $("btnFlag");
+    flagBtn.classList.toggle("flagged", !!state.flagged[state.idx]);
+    flagBtn.textContent = state.flagged[state.idx] ? "🚩 Đã đánh dấu" : "🚩 Đánh dấu";
+
+    $("qStem").innerHTML = q.stem;
+
+    const figBox = $("qFigure");
+    if (q.fig && SVGS[q.fig]) {
+      figBox.innerHTML = SVGS[q.fig];
+      figBox.classList.remove("hidden");
+    } else {
+      figBox.innerHTML = "";
+      figBox.classList.add("hidden");
+    }
+
+    const og = $("optionsGrid");
+    og.innerHTML = "";
+    q.opts.forEach((html, optIdx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "opt-btn";
+      if (reveal) {
+        if (optIdx === q.ans) btn.classList.add("correct");
+        else if (optIdx === chosen && chosen !== q.ans) btn.classList.add("wrong");
+        btn.disabled = true;
+      } else if (chosen === optIdx) {
+        btn.classList.add("selected");
+      }
+      btn.innerHTML = `<span class="opt-key">${LETTERS[optIdx]}</span><span class="opt-content">${html}</span>`;
+      btn.addEventListener("click", () => selectOption(optIdx));
+      og.appendChild(btn);
+    });
+
+    const eb = $("explainBox");
+    if (reveal) {
+      const ok = chosen === q.ans;
+      eb.className = "explain-box " + (ok ? "ok" : "bad");
+      eb.innerHTML = `<div class="explain-title">${ok ? "✓ Chính xác!" : `✗ Chưa đúng — Đáp án đúng là ${LETTERS[q.ans]}`}</div><div>${q.exp}</div>`;
+    } else {
+      eb.className = "explain-box hidden";
+      eb.innerHTML = "";
+    }
+
+    $("btnPrev").disabled = state.idx === 0;
+    $("btnNext").disabled = state.idx === total - 1;
+    renderNavGrid();
+  }
+
+  function renderNavGrid() {
+    const g = $("qGrid");
+    g.innerHTML = "";
+    state.deck.forEach((q, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "q-dot";
+      b.textContent = String(i + 1);
+      if (i === state.idx) b.classList.add("current");
+      if (state.flagged[i]) b.classList.add("flagged");
+      const chosen = state.answers[i];
+      if (chosen !== undefined) {
+        if (state.mode === "practice") {
+          b.classList.add(chosen === q.ans ? "correct" : "wrong");
+        } else {
+          b.classList.add("answered");
+        }
+      }
+      b.addEventListener("click", () => {
+        state.idx = i;
+        renderQuestion();
+      });
+      g.appendChild(b);
+    });
+  }
+
+  function selectOption(optIdx) {
+    if (state.submitted) return;
+    if (state.mode === "practice" && state.answers[state.idx] !== undefined) return;
+    state.answers[state.idx] = optIdx;
+    const q = state.deck[state.idx];
+    if (state.mode === "practice") {
+      if (optIdx === q.ans) sfxCorrect();
+      else sfxWrong();
+    } else {
+      playTone(520, 0.06, "sine", 0);
+    }
+    renderQuestion();
+  }
+
+  function requestFinish() {
+    const answeredCount = Object.keys(state.answers).length;
+    const missing = state.deck.length - answeredCount;
+    if (missing > 0) {
+      $("confirmText").textContent = `Bạn còn ${missing} câu chưa trả lời. Bạn có chắc muốn nộp bài ngay bây giờ không?`;
+      $("confirmModal").classList.remove("hidden");
+    } else {
+      finalizeQuiz();
+    }
+  }
+
+  function finalizeQuiz() {
+    $("confirmModal").classList.add("hidden");
+    clearInterval(state.timerId);
+    state.timerId = null;
+    state.submitted = true;
+    sfxFinish();
+
+    let correct = 0;
+    const byTopic = {};
+    state.deck.forEach((q, i) => {
+      if (!byTopic[q.topic]) byTopic[q.topic] = { ok: 0, total: 0 };
+      byTopic[q.topic].total++;
+      if (state.answers[i] === q.ans) {
+        correct++;
+        byTopic[q.topic].ok++;
+      }
+    });
+
+    const total = state.deck.length;
+    const score10 = total ? (correct / total) * 10 : 0;
+    const pct = total ? Math.round((correct / total) * 100) : 0;
+
+    prefs.sessions = (prefs.sessions || 0) + 1;
+    if (prefs.best === null || score10 > prefs.best) prefs.best = score10;
+    savePrefs();
+
+    $("scoreRing").style.setProperty("--pct", pct + "%");
+    $("resScore10").textContent = score10.toFixed(1).replace(".", ",");
+    $("resTitle").textContent = score10 >= 8.5 ? "Xuất sắc! Rất vững kiến thức 🎉" : score10 >= 6.5 ? "Làm tốt lắm! Cố thêm chút nữa 👍" : "Cần ôn lại thêm vài chuyên đề nhé 💪";
+    $("resSubtitle").textContent = `Bạn trả lời đúng ${correct}/${total} câu (${pct}%).`;
+
+    const wrongCount = total - correct;
+    $("btnRetryWrong").classList.toggle("hidden", wrongCount === 0);
+    $("btnRetryWrong").textContent = `Làm lại ${wrongCount} câu sai / bỏ qua`;
+
+    const tb = $("topicBars");
+    tb.innerHTML = "";
+    Object.keys(byTopic).forEach(tid => {
+      const info = byTopic[tid];
+      const p = Math.round((info.ok / info.total) * 100);
+      const row = document.createElement("div");
+      row.className = "tbar-row";
+      row.innerHTML = `
+        <div style="font-weight:600;">${TOPIC_MAP[tid]}</div>
+        <div class="tbar-track"><div class="tbar-fill" style="width:${p}%"></div></div>
+        <div style="text-align:right;font-weight:700;color:var(--primary);">${info.ok}/${info.total} (${p}%)</div>
+      `;
+      tb.appendChild(row);
+    });
+
+    state.reviewFilter = "all";
+    document.querySelectorAll("#reviewFilterChips .chip").forEach(c => {
+      c.classList.toggle("selected", c.dataset.rf === "all");
+    });
+    renderReviewList();
+    showScreen("result");
+  }
+
+  function renderReviewList() {
+    const list = $("reviewList");
+    list.innerHTML = "";
+    state.deck.forEach((q, i) => {
+      const chosen = state.answers[i];
+      const isOk = chosen === q.ans;
+      const isSkip = chosen === undefined;
+      if (state.reviewFilter === "wrong" && isOk) return;
+      if (state.reviewFilter === "correct" && !isOk) return;
+
+      const div = document.createElement("div");
+      div.className = "review-item " + (isOk ? "ok" : isSkip ? "skip" : "bad");
+      const statusTxt = isOk ? "✓ Đúng" : isSkip ? "○ Chưa chọn" : "✗ Sai";
+      div.innerHTML = `
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <div class="badges">
+            <span class="badge exam">Câu ${i + 1} (${EXAM_MAP[q.exam]} - C${q.qno})</span>
+            <span class="badge topic">${TOPIC_MAP[q.topic]}</span>
+          </div>
+          <strong style="color:${isOk ? 'var(--success)' : isSkip ? 'var(--muted)' : 'var(--danger)'}">${statusTxt}</strong>
+        </div>
+        <div style="font-weight:600;margin-bottom:8px;">${q.stem}</div>
+        ${q.fig && SVGS[q.fig] ? `<div class="q-figure" style="margin-bottom:8px;">${SVGS[q.fig]}</div>` : ""}
+        <div style="font-size:14px;margin-bottom:6px;">
+          <span>Bạn chọn: <strong>${isSkip ? "Không chọn" : LETTERS[chosen] + ". " + q.opts[chosen]}</strong></span>
+          ${!isOk ? `<br><span style="color:var(--success);">Đáp án đúng: <strong>${LETTERS[q.ans]}. ${q.opts[q.ans]}</strong></span>` : ""}
+        </div>
+        <div style="font-size:13.5px;color:var(--muted);background:#f8fafc;padding:8px 12px;border-radius:8px;">${q.exp}</div>
+      `;
+      list.appendChild(div);
+    });
+    if (!list.children.length) {
+      list.innerHTML = `<p style="color:var(--muted-2);font-size:14px;padding:12px 0;">Không có câu nào trong nhóm lọc này.</p>`;
+    }
+  }
+
+  // Event bindings
+  $("btnSound").addEventListener("click", () => {
+    prefs.sound = !prefs.sound;
+    savePrefs();
+    updateSoundBtn();
+  });
+  $("btnGoHome").addEventListener("click", () => {
+    showScreen("home");
+    updateHomeStats();
+  });
+  $("btnHomeLogo").addEventListener("click", () => {
+    showScreen("home");
+    updateHomeStats();
+  });
+  $("topicSelect").addEventListener("change", e => {
+    state.topic = e.target.value;
+    updateMatchCount();
+  });
+  $("limitSelect").addEventListener("change", e => state.limit = e.target.value);
+  $("timerSelect").addEventListener("change", e => state.timerSec = parseInt(e.target.value, 10) || 0);
+  $("chkShuffleQ").addEventListener("change", e => state.shuffleQ = e.target.checked);
+  $("chkShuffleOpt").addEventListener("change", e => state.shuffleOpt = e.target.checked);
+
+  document.querySelectorAll("#modeChips .chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.mode = btn.dataset.mode;
+      document.querySelectorAll("#modeChips .chip").forEach(b => b.classList.toggle("selected", b === btn));
+    });
+  });
+
+  $("btnStart").addEventListener("click", () => startQuiz());
+  $("btnPrev").addEventListener("click", () => {
+    if (state.idx > 0) { state.idx--; renderQuestion(); }
+  });
+  $("btnNext").addEventListener("click", () => {
+    if (state.idx < state.deck.length - 1) { state.idx++; renderQuestion(); }
+  });
+  $("btnFlag").addEventListener("click", () => {
+    state.flagged[state.idx] = !state.flagged[state.idx];
+    renderQuestion();
+  });
+  $("btnFinish").addEventListener("click", requestFinish);
+  $("btnCancelModal").addEventListener("click", () => $("confirmModal").classList.add("hidden"));
+  $("btnConfirmSubmit").addEventListener("click", finalizeQuiz);
+
+  $("btnNewQuiz").addEventListener("click", () => {
+    showScreen("home");
+    updateHomeStats();
+  });
+  $("btnRetryWrong").addEventListener("click", () => {
+    const wrong = state.deck.filter((q, i) => state.answers[i] !== q.ans);
+    if (wrong.length) startQuiz(wrong);
+  });
+
+  document.querySelectorAll("#reviewFilterChips .chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.reviewFilter = btn.dataset.rf;
+      document.querySelectorAll("#reviewFilterChips .chip").forEach(b => b.classList.toggle("selected", b === btn));
+      renderReviewList();
+    });
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener("keydown", e => {
+    if ($("screenQuiz").classList.contains("hidden") || !$("confirmModal").classList.contains("hidden")) return;
+    const k = e.key.toLowerCase();
+    if (k === "a" || k === "1") selectOption(0);
+    else if (k === "b" || k === "2") selectOption(1);
+    else if (k === "c" || k === "3") selectOption(2);
+    else if (k === "d" || k === "4") selectOption(3);
+    else if (e.key === "ArrowRight" || e.key === "Enter") {
+      if (state.idx < state.deck.length - 1) { state.idx++; renderQuestion(); }
+    } else if (e.key === "ArrowLeft") {
+      if (state.idx > 0) { state.idx--; renderQuestion(); }
+    }
+  });
+
+  // Init
+  updateSoundBtn();
+  renderHomeControls();
+  showScreen("home");
+})();
+</script>
+</body>
+</html>
